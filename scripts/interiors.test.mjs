@@ -7,6 +7,18 @@ import { createInterior,sofaPanels } from '../assets/interiors.js';
 import { interiorRoomDesign } from '../assets/interior-design.js';
 
 const tolerance = 1e-5;
+test('holding a hover after simultaneous object responses stops updating the batches',()=>{
+  const section=sections[0],interior=createInterior(section,floorContent[section.id]),controls=interior.interactions;
+  const objects=controls.objects.filter(object=>object.roomIndex===0);
+  controls.hover(objects[0]);
+  for(const object of objects)controls.activate(object,0);
+  for(let time=0;time<=2000;time+=80)controls.update(time);
+  assert.deepEqual(controls.update(2100),{changed:false,moving:false});
+  const geometry=objects[0].parts[0].geometry,version=geometry.attributes.position.version;
+  for(const time of [2200,2600,3100])assert.deepEqual(controls.update(time),{changed:false,moving:false});
+  assert.equal(geometry.attributes.position.version,version,'A held highlight does not upload new vertex data');
+  interior.dispose?.();
+});
 const rectangleContains = (region, bounds) => bounds.min.x >= region.x - region.width / 2 - tolerance
   && bounds.max.x <= region.x + region.width / 2 + tolerance
   && bounds.min.z >= region.z - region.depth / 2 - tolerance

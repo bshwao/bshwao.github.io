@@ -366,7 +366,9 @@ async function start() {
     viewPreferences = saveViewPreferences(preferenceStorage, { ...viewPreferences, controlsSeen: true });
   };
   $('#dismiss-controls-hint').addEventListener('click', () => { dismissHint(); spatial.focus(); });
+  $('#room-panel-views').addEventListener('click', dismissHint);
   $('#show-controls-hint').addEventListener('click', () => {
+    if(page.dataset.mode==='section'&&page.dataset.roomPanel==='read')mobilePanel.setView('split');
     $('#view-settings').open = false; $('#controls-hint').hidden = false;
     viewPreferences = saveViewPreferences(preferenceStorage, { ...viewPreferences, controlsSeen: false });
     $('#dismiss-controls-hint').focus({ preventScroll: true });

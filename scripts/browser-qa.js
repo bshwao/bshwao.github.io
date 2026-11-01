@@ -1,6 +1,7 @@
 import { createSpatialScene } from '../assets/scene-3d.js';
 import { floorContent } from '../assets/floor-content.js';
 import { sections } from '../assets/tower-geometry.js';
+import { waitForRenderIdle } from './render-settling.js';
 
 const params = new URLSearchParams(location.search);
 const width = Math.max(320, Math.min(3840, Number(params.get('width')) || 1280));
@@ -16,12 +17,7 @@ const rows = [], objectChecks = [], zoomChecks = []; let frames = 0, objectFrame
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function settled(requireFrame=true) {
-  const start=frames;
-  for (let i = 0; i < 200; i++) {
-    const before = frames; await delay(35);
-    if (latest && !latest.moving && before === frames && (!requireFrame||frames>start)) return;
-  }
-  throw new Error('Scene did not settle within seven seconds');
+  await waitForRenderIdle({sample:()=>({frames,moving:!latest||latest.moving,visible:!document.hidden}),delay,now:()=>performance.now(),requireFrame});
 }
 function sample(view, limit) {
   const metrics = spatial.metrics();
@@ -52,6 +48,8 @@ async function verifyZoomStops(view) {
   }
 }
 try {
+  // Physical pointer input must not compete with the scripted hover checks.
+  stage.style.pointerEvents='none';
   const started = performance.now();
   spatial = createSpatialScene({ container: stage, preferences:{graphics,motion:'full'}, clock:testClock, debugGeometry:true, shadowComparison:params.has('shadows'), onFrame(state) {
     latest = state; frames++;
@@ -69,6 +67,7 @@ try {
     spatial.goTo('section', id, { instant: true }); await settled(); sample(id, 75);
     if(id==='about'){await verifyZoomStops(id);spatial.overview();await settled();}
     for (const [index, room] of floorContent[id].rooms.entries()) {
+      status.textContent=`Checking ${id}/${room.id}…`;
       spatial.focusRoom(index, { instant: true }); await settled(); sample(`${id}/${room.id}`, 75);
       if(id==='about'&&index===0){await verifyZoomStops(`${id}/${room.id}`);spatial.focusRoom(index,{instant:true});await settled();}
       const objects = spatial.objectsForRoom(id, index), before = spatial.metrics();
@@ -80,7 +79,8 @@ try {
       assert(objectFrames > beforeObjectFrames, `${id}/${room.id}: object responses never rendered`);
       assert(spatial.metrics().calls <= 75, 'Object animations exceed the interior draw budget');
       await settled(false);
-      const held = frames; await delay(120); assert(frames === held, 'Holding an object hover keeps rendering');
+      const held = frames; await delay(120); assert(!document.hidden,'Keep this test tab visible throughout the run, then refresh to retry');
+      assert(frames === held, `${id}/${room.id}: holding an object hover keeps rendering (${frames-held} extra frames)`);
       spatial.hoverObject(null); await settled();
       const after = spatial.metrics();
       assert(after.geometries === before.geometries && after.textures === before.textures && after.programs === before.programs, 'Object responses allocate new GPU resources');
@@ -148,5 +148,6 @@ try {
   assert(spatial.metrics().textures === 0, 'Disposal leaves city blur targets behind');
   status.textContent = 'PASS — render budgets, all floors and close-ups, idle rendering, stable memory, and GPU disposal';
 } catch (error) {
-  spatial?.dispose(); status.textContent = `FAIL — ${error.message}`; output.textContent += `\n${error.stack}`;
+  spatial?.dispose(); status.textContent = `FAIL — ${error.message}`;
+  output.textContent=JSON.stringify({viewport:`${width}x${height}`,frames,latest,rows,objectChecks,error:error.stack},null,2);
 }

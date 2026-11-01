@@ -1,5 +1,11 @@
 # Release verification
 
+## Browser feedback fixes, local candidate — November 1, 2026
+
+User screenshots reported a WebGL held-hover idle failure and a mobile controls hint covering Scene in Read mode. Panel-view clicks now dismiss help; reopening help from Read first makes room in Split. The mobile harness includes two explicit help/reading cases, bringing its complete run to 51 views.
+
+WebGL settling now requires sustained inactivity and includes camera-control motion in the moving signal. Scripted hover measurements are isolated from physical pointer input, and backgrounded runs give an actionable retry instruction. The strict held-hover idle assertion remains. All 226 source/server tests, 88 module/reference checks and five DOM/camera modes pass. After the Windows control tool stopped at refresh, the user reran the WebGL and portrait mobile pages one visible tab at a time and confirmed both pass on November 1, 2026. These are user-reported browser results; the two reported failures are closed. See [the feedback report](state/browser-feedback/README.md) for scope, screenshots and logs.
+
 ## Final interaction smoothing, local candidate — November 1, 2026
 
 This pass removes the camera snap when entering a room during a damped orbit, suppresses stale music-playback errors after interrupted transport actions, and prevents queued close events from pausing a reopened Snake game. Responsive Scene mode now moves keyboard focus before collapsing content, and reading-plan jumps honor explicit Reduced/Full motion preferences. Existing animation timing and tower spring effects are preserved. The changes are uncommitted and unpublished.

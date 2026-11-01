@@ -26,7 +26,6 @@
   .spatial .material-key time { border:0; padding:0; font-size:10px; }
   .view-settings-panel { width:290px; max-width:calc(100vw - 24px - var(--safe-left) - var(--safe-right)); max-height:calc(100dvh - 70px - var(--safe-top) - var(--safe-bottom)); }
   .spatial .controls-hint { z-index:9; max-width:calc(100% - 24px - var(--safe-left) - var(--safe-right)); }
-  .spatial[data-room-panel="read"] .controls-hint { top:calc(106px + var(--safe-top)); bottom:auto; left:50%; }
   .spatial .structure-action,.spatial #collapse-structure { top:calc(64px + var(--safe-top)); left:max(12px,var(--safe-left)); }
   .spatial #back-to-structure { top:calc(12px + var(--safe-top)); width:44px; padding:0; gap:0; justify-content:center; font-size:18px; }
   .spatial #back-to-structure span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

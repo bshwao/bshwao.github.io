@@ -10,6 +10,7 @@ let doc,win;
 function visible(node){if(node.closest('details:not([open])')&&!node.matches('summary'))return false;const rect=node.getBoundingClientRect(),style=win.getComputedStyle(node);return rect.width>0&&rect.height>0&&style.visibility!=='hidden'&&style.opacity!=='0';}
 async function ready(){
   for(let i=0;i<220;i++){
+    if(document.hidden)throw new Error('Keep this test tab visible throughout the run, then refresh to retry');
     const main=frame.contentDocument?.querySelector('#main');
     if(main?.dataset.transition==='idle'&&main.dataset.cameraMotion==='idle'&&!frame.contentDocument.getAnimations().some(a=>a.playState==='running'))return;
     await delay(40);
@@ -59,9 +60,15 @@ try{
   }
   for(const view of ['scene','read','split']){
     doc.querySelector(`[data-panel-view="${view}"]`).click();await delay(40);check(`room panel ${view}`);
+    assert(doc.querySelector('#controls-hint').hidden,`${view}: choosing a panel view must dismiss the hint`);
     assert(doc.querySelector('#interior-scroll').inert===(view==='scene'),`Collapsed content focus state is wrong`);
   }
   doc.querySelector('[data-panel-view="read"]').click();
+  doc.querySelector('#show-controls-hint').click();await delay(40);
+  assert(doc.querySelector('#main').dataset.roomPanel==='split','Help must make room above the reading panel');
+  assert(!doc.querySelector('#controls-hint').hidden,'Requested help remains visible');check('help above split panel');
+  doc.querySelector('[data-panel-view="read"]').click();await delay(40);check('read after help');
+  assert(doc.querySelector('#controls-hint').hidden,'Reading controls cannot remain covered by help');
   const scroll=doc.querySelector('#interior-scroll');scroll.scrollTop=scroll.scrollHeight;
   const last=doc.querySelector('#interior-navigation a:last-child').getBoundingClientRect(),panel=doc.querySelector('#interior-panel').getBoundingClientRect();
   assert(last.bottom<=panel.bottom+1&&last.top>=panel.top,'Footer floor navigation cannot be reached by scrolling');check('reachable footer');

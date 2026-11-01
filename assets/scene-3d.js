@@ -389,7 +389,7 @@ export function createSpatialScene({ container, onSelectSection, onSelectRoom, o
       } else { environment.update(camera,1); lighting(1); renderer.render(scene,camera); }
       canvas.dataset.background = districtVisibility < .999 ? viewPreferences.graphics === 'low' ? 'simplified' : 'blurred' : 'sharp';
       onFrame?.({ mode, selectedId: selected?.id, labels: labels(), expansion, reveal, panel, focusedRoom, activeRoom, hoveredRoom, hoveredObject: hoveredObject?.name || null,
-        viewport: viewportLayout(width, height), moving: Boolean(animation) || Boolean(objectMotion?.moving), transitionType: animation?.kind || null,
+        viewport: viewportLayout(width, height), moving: Boolean(animation) || changed || Boolean(objectMotion?.moving), transitionType: animation?.kind || null,
         azimuth: controls.getAzimuthalAngle(), polar: controls.getPolarAngle(), zoom:zoomState(), reducedMotion:reduceMotion, timeOfDay:cityTime.phase,localHour:cityTime.hour,
         atmosphere:atmosphereState() });
       dirty = false;
