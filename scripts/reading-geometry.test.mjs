@@ -49,14 +49,16 @@ test('reading SVG uses the actual occupied section cut and matching numbered reg
   }
 });
 
-test('reading hotspots reach every original room and use the shared map anchors', async () => {
+test('reading hotspots reach every original room, use shared anchors and respect motion preferences', async () => {
   const dom = new JSDOM(await readFile(new URL('../index.html', import.meta.url), 'utf8'), { pretendToBeVisual: true });
   const previous = { document: globalThis.document, window: globalThis.window, ResizeObserver: globalThis.ResizeObserver };
   globalThis.document = dom.window.document;
   globalThis.window = dom.window;
   globalThis.ResizeObserver = class { observe() {} };
-  dom.window.matchMedia = () => ({ matches: true });
-  dom.window.HTMLElement.prototype.scrollIntoView = function () {};
+  let systemReduced=true;
+  const scrolls=[];
+  dom.window.matchMedia = query => ({ matches: query==='(prefers-reduced-motion: reduce)'?systemReduced:true });
+  dom.window.HTMLElement.prototype.scrollIntoView = function (options) {scrolls.push({id:this.id,...options});};
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   try {
@@ -75,6 +77,14 @@ test('reading hotspots reach every original room and use the shared map anchors'
         assert.equal(document.activeElement.id, `plan-${section.id}-${room.id}-title`);
       }
       view.close({ focus: false });
+    }
+    for(const [motion,system,behavior]of [['reduced',false,'auto'],['full',true,'smooth'],['',true,'auto'],['',false,'smooth']]){
+      document.documentElement.dataset.motion=motion;systemReduced=system;
+      view.show('about');scrolls.length=0;
+      const hotspot=document.querySelector('.plan-hotspots button');hotspot.click();
+      assert.equal(scrolls.at(-1).behavior,behavior,`Reading jumps honor ${motion||'system'} motion with system reduction ${system}`);
+      assert.equal(document.activeElement.id,`${hotspot.getAttribute('aria-controls')}-title`);
+      view.close({focus:false});
     }
   } finally {
     Object.assign(globalThis, previous);

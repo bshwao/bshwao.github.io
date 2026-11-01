@@ -671,6 +671,9 @@ assert.equal(manualLink.selectionStart, 0);
 assert.equal(manualLink.selectionEnd, manualLink.value.length);
 assert.equal(w.document.querySelector('#share-status').textContent, 'Copy this link:');
 clipboardDenied = false;
+// Navigation can begin before the preceding pointer gesture's damping settles.
+sendPointer('pointerdown',viewportWidth*.4,300);sendPointer('pointermove',viewportWidth*.43,315);sendPointer('pointerup',viewportWidth*.43,315);
+await tick(16);
 const firstRoomPosition=lastCamera.position.clone(),firstRoomRotation=lastCamera.quaternion.clone(),firstRoomColors=roomSurfaceColors('about');
 click('#station-navigation [data-station="1"]');
 if(!reduced){

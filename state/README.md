@@ -6,7 +6,7 @@ Each subdirectory represents a specific implementation checkpoint. Test counts, 
 
 ## Latest recorded checkpoint
 
-[Final review and polish](final-polish/README.md) records the October 28, 2026 local fixes and regression checks. These changes have not been published. The [Phase 3 release record](release-phase-3/README.md) identifies the verified live release and its desktop and user-reported iPhone/Safari checks. Refer to [QA.md](../QA.md) for the verification timeline and [ROADMAP.md](../ROADMAP.md) for completed scope and optional work.
+[Final interaction smoothing](final-smoothing/README.md) records the November 1, 2026 local camera, activity, focus and motion-preference fixes. Its source and DOM/camera checks pass; browser control was stopped before visual verification. These changes have not been published. The earlier [final review and polish](final-polish/README.md) retains its October 28 scope, and the [Phase 3 release record](release-phase-3/README.md) identifies the verified live release. Refer to [QA.md](../QA.md) for the verification timeline and [ROADMAP.md](../ROADMAP.md) for completed scope and optional work.
 
 ## Feature evidence
 

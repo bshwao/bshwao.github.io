@@ -7,7 +7,7 @@ export const formatAudioTime=value=>Number.isFinite(value)?`${Math.floor(value/6
 /** One audio element and one analyser graph shared by compact/expanded views. */
 export function createMusicEngine({document:doc=document,contextFactory=()=>new (window.AudioContext||window.webkitAudioContext)()}={}){
   const audio=doc.createElement('audio');audio.preload='none';audio.loop=true;
-  let tracks=penthouseTracks.map(track=>({...track})),index=0,volume=.55,style='spectrum',error='',disposed=false;
+  let tracks=penthouseTracks.map(track=>({...track})),index=0,volume=.55,style='spectrum',error='',disposed=false,playbackRevision=0;
   let context=null,source=null,analyser=null,master=null,ambient=null,ambientType='off',ambientRevision=0,graphFailed=false;
   const listeners=new Set(),urls=new Set(),events=new (doc.defaultView?.AbortController||AbortController)();
   audio.src=tracks[0].src;audio.volume=volume;
@@ -28,13 +28,14 @@ export function createMusicEngine({document:doc=document,contextFactory=()=>new 
   for(const type of ['play','pause','timeupdate','durationchange','loadedmetadata','ended'])audio.addEventListener(type,emit,{signal:events.signal});
   audio.addEventListener('error',()=>{error='This audio could not be played. Try another WAV, MP3, Ogg or M4A file.';emit();},{signal:events.signal});
   async function play(){
-    if(disposed)return;error='';const ctx=graph();
-    try{await Promise.all([ctx?.resume(),audio.play()]);}catch{error='Playback could not start. Press Play again or choose another track.';}
-    emit();
+    if(disposed)return;const revision=++playbackRevision;error='';const ctx=graph();
+    try{await Promise.all([ctx?.resume(),audio.play()]);}catch{if(!disposed&&revision===playbackRevision)error='Playback could not start. Press Play again or choose another track.';}
+    if(revision===playbackRevision)emit();
   }
+  function pause(){playbackRevision++;if(!audio.paused)audio.pause();emit();}
   function select(next){
     if(!Number.isInteger(next)||!tracks[next])return;
-    const resume=!audio.paused;if(resume)audio.pause();index=next;audio.src=tracks[index].src;error='';
+    playbackRevision++;const resume=!audio.paused;if(resume)audio.pause();index=next;audio.src=tracks[index].src;error='';
     if(resume)void play();emit();
   }
   function stopAmbient(){ambientRevision++;if(ambient){for(const node of ambient){try{node.stop?.();node.disconnect();}catch{}}ambient=null;}ambientType='off';}
@@ -53,7 +54,7 @@ export function createMusicEngine({document:doc=document,contextFactory=()=>new 
   }
   return {
     state,subscribe(listener){listeners.add(listener);listener(state());return()=>listeners.delete(listener);},
-    play,pause(){if(!audio.paused)audio.pause();emit();},toggle(){return audio.paused?play():(audio.pause(),emit());},
+    play,pause,toggle(){return audio.paused?play():pause();},
     select,next(direction=1){select((index+direction+tracks.length)%tracks.length);},
     seek(value){if(trackDuration())try{audio.currentTime=Math.max(0,Math.min(trackDuration(),Number(value)||0));}catch{/* Metadata may still be loading. */}emit();},
     setVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));if(master)master.gain.value=volume;else audio.volume=volume;emit();},
@@ -72,8 +73,8 @@ export function createMusicEngine({document:doc=document,contextFactory=()=>new 
       if(added)select(tracks.length-added);emit();return added;
     },
     setAmbient,
-    stop(){if(!audio.paused)audio.pause();stopAmbient();emit();},
-    dispose(){if(disposed)return;disposed=true;if(!audio.paused)audio.pause();stopAmbient();events.abort();source?.disconnect();analyser?.disconnect();master?.disconnect();void context?.close().catch(()=>{});audio.removeAttribute('src');for(const url of urls)URL.revokeObjectURL(url);urls.clear();listeners.clear();},
+    stop(){playbackRevision++;if(!audio.paused)audio.pause();stopAmbient();emit();},
+    dispose(){if(disposed)return;disposed=true;playbackRevision++;if(!audio.paused)audio.pause();stopAmbient();events.abort();source?.disconnect();analyser?.disconnect();master?.disconnect();void context?.close().catch(()=>{});audio.removeAttribute('src');for(const url of urls)URL.revokeObjectURL(url);urls.clear();listeners.clear();},
   };
 }
 

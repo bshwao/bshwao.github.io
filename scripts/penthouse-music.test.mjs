@@ -113,6 +113,24 @@ test('blocked playback remains recoverable and unsupported visualization retains
   } finally {unsupported.close();}
 });
 
+test('interrupted playback requests cannot put stale errors on a new track or an intentional pause',async()=>{
+  const app=fixture(),pending=[],immediatePlay=app.audio.play.bind(app.audio);
+  app.audio.play=()=>{void immediatePlay();return new Promise((resolve,reject)=>pending.push({resolve,reject}));};
+  try{
+    const first=app.engine.play();app.engine.select(1);
+    pending[0].reject(new DOMException('Playback interrupted by a track change','AbortError'));await first;
+    assert.equal(app.engine.state().index,1);assert.equal(app.engine.state().playing,true);
+    assert.equal(app.engine.state().error,'','An old request cannot mark the current track as failed');
+    pending[1].resolve();await Promise.resolve();await Promise.resolve();
+    const paused=app.engine.play();app.engine.pause();
+    pending[2].reject(new DOMException('Playback interrupted by pause','AbortError'));await paused;
+    assert.equal(app.engine.state().playing,false);assert.equal(app.engine.state().error,'','Pausing is not a playback failure');
+    const stopped=app.engine.play();app.engine.stop();
+    pending[3].reject(new DOMException('Playback interrupted by leaving the floor','AbortError'));await stopped;
+    assert.equal(app.engine.state().playing,false);assert.equal(app.engine.state().error,'','Leaving the floor is not a playback failure');
+  }finally{app.close();}
+});
+
 test('a partial graph failure never reports an available analyser',async()=>{
   const app=fixture({gainFailure:true});
   try {

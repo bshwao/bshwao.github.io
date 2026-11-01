@@ -449,12 +449,19 @@ export function createSpatialScene({ container, onSelectSection, onSelectRoom, o
     if(changed)camera.lookAt(controls.target);
     return changed;
   }
+  function clearOrbitInertia() {
+    const position=camera.position.clone(),target=controls.target.clone();
+    // OrbitControls drains damping by applying its remaining motion at once.
+    // Clear that residual input, then retain the pose the visitor actually saw.
+    controls.enableDamping=false;controls.update();
+    camera.position.copy(position);controls.target.copy(target);camera.lookAt(target);
+    controls.enableDamping=!reduceMotion;
+  }
   function move(to, duration, done, kind = 'scene', {continuation=false,rubber=false}={}) {
     const interrupted=Boolean(animation),remaining=reduceMotion||duration<=0?0:Math.max(1,duration);
     const carry=(velocity,distance)=>interrupted?velocity.clone().multiplyScalar(remaining).clampLength(0,Math.max(.001,distance*.45)):new T.Vector3();
     const carryPosition=carry(cameraVelocity,camera.position.distanceTo(to.position)),carryTarget=carry(targetVelocity,controls.target.distanceTo(to.target));
-    // Drain orbital inertia before taking the new animation's starting pose.
-    controls.enableDamping = false; controls.update(); controls.enableDamping = !reduceMotion;
+    clearOrbitInertia();
     controls.minDistance = .01;
     controls.maxDistance = Infinity;
     animation = {
@@ -606,13 +613,12 @@ export function createSpatialScene({ container, onSelectSection, onSelectRoom, o
     if (animation || !controls.enabled) return;
     const currentDistance=camera.position.distanceTo(controls.target);
     if(direction>0?currentDistance<=zoomRange.min+.00001:currentDistance>=zoomRange.max-.00001)return;
-    // Drain inertia so the buttons and keyboard use the same stable camera step.
-    controls.enableDamping = false; controls.update();
+    clearOrbitInertia();
     const offset = camera.position.clone().sub(controls.target);
     const distance = T.MathUtils.clamp(offset.length() * (direction > 0 ? .9 : 1 / .9), zoomRange.min, zoomRange.max);
-    if(Math.abs(distance-offset.length())<.00001){controls.enableDamping=!reduceMotion;return;}
+    if(Math.abs(distance-offset.length())<.00001)return;
     camera.position.copy(controls.target).add(offset.setLength(distance));
-    controls.update(); controls.enableDamping = !reduceMotion; invalidate();
+    controls.update(); invalidate();
   }
   canvas.addEventListener('keydown', event => {
     if (animation) return;
@@ -622,6 +628,8 @@ export function createSpatialScene({ container, onSelectSection, onSelectRoom, o
       return;
     }
     if (['+', '=', '-'].includes(event.key)) { event.preventDefault(); zoom(event.key === '-' ? -1 : 1); return; }
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+    clearOrbitInertia();
     const offset = camera.position.clone().sub(controls.target);
     const spherical = new T.Spherical().setFromVector3(offset);
     if (event.key === 'ArrowLeft') spherical.theta -= .13;
@@ -682,7 +690,7 @@ export function createSpatialScene({ container, onSelectSection, onSelectRoom, o
   const motionChange = () => {
     reduceMotion = shouldReduceMotion(viewPreferences.motion, reducedMotion.matches);
     model.modules.forEach(module => module.interior.interactions.setReducedMotion(reduceMotion));
-    controls.enableDamping = false; controls.update(); controls.enableDamping = !reduceMotion;
+    clearOrbitInertia();
     if (reduceMotion && animation) { animation.start = performance.now(); animation.duration = 0; }
     invalidate();
   };

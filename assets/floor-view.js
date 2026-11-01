@@ -2,6 +2,7 @@ import { rooms } from './content.js';
 import { floorContent } from './floor-content.js';
 import { createFloorPlan, planLayouts } from './floor-plans.js';
 import { renderStory, renderGallery, renderCaseStudyLink, renderProjectStatus, renderProjectSummary } from './project-story.js';
+import { shouldReduceMotion } from './view-preferences.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
@@ -118,7 +119,8 @@ export function createSectionReadingView({ onClose, onTower, onNavigate }) {
     const jump = event.target.closest('[data-plan-room]');
     if (!jump) return;
     const target = document.getElementById(jump.dataset.planRoom);
-    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const reduced=shouldReduceMotion(document.documentElement.dataset.motion||'system',window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     target.querySelector('h3').focus({ preventScroll: true });
   });
   dialog.addEventListener('scroll', event => {

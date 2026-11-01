@@ -32,6 +32,7 @@ test('room keyboard focus reveals content and returning to desktop restores a us
   assert.equal(page.querySelector('#interior-scroll').inert,false);
   assert.equal(dom.window.document.activeElement,page.querySelector('#interior-room-title'));
   change(true);assert.equal(page.querySelector('#interior-scroll').inert,true);
+  assert.equal(dom.window.document.activeElement,page.querySelector('[data-panel-view="scene"]'),'Returning to the collapsed phone layout keeps focus on its visible Scene control');
   controller.dispose();page.querySelector('[data-panel-view="read"]').click();
   assert.equal(page.dataset.roomPanel,'scene','Disposed controllers cannot mutate the view');dom.window.close();
 });

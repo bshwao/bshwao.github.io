@@ -149,13 +149,29 @@ test('Crossword editing shares intersection letters, supports keyboard direction
 test('Leaving Snake via overview, Escape, dialog close or deactivation cancels its timer without resetting other games',()=>{
   const f=fixture();try{
     for(const exit of ['overview','cancel','close','inactive']){
+      f.root.closest('dialog').open=true;
       f.arcade.setActive(true);f.arcade.select('snake');f.click('[data-snake-toggle]');assert.equal(typeof f.tick(),'function');
       if(exit==='overview')f.arcade.overview();
       else if(exit==='inactive')f.arcade.setActive(false);
-      else f.root.closest('dialog').dispatchEvent(new f.w.Event(exit,{cancelable:true}));
+      else {if(exit==='close')f.root.closest('dialog').open=false;f.root.closest('dialog').dispatchEvent(new f.w.Event(exit,{cancelable:true}));}
       assert.equal(f.tick(),null);assert.equal(f.arcade.state().snake.status,'paused');
     }
     f.arcade.setActive(true);f.arcade.select('wordle');f.arcade.dispose();const before=f.arcade.state();
     f.click('[data-word-key="A"]');f.click('[data-arcade-tab="blackjack"]');assert.deepEqual(f.arcade.state(),before);
+  }finally{f.close();}
+});
+
+test('a queued close event does not pause Snake after its dialog has reopened',()=>{
+  const f=fixture();try{
+    const dialog=f.root.closest('dialog');
+    f.arcade.select('snake');f.click('[data-snake-toggle]');
+    dialog.open=false;f.arcade.setActive(false);
+    dialog.open=true;f.arcade.setActive(true);f.click('[data-snake-toggle]');
+    assert.equal(f.arcade.state().snake.status,'running');
+    dialog.dispatchEvent(new f.w.Event('close'));
+    assert.equal(f.arcade.state().snake.status,'running','The queued event describes the previous modal visit');
+    assert.equal(typeof f.tick(),'function');
+    dialog.open=false;dialog.dispatchEvent(new f.w.Event('close'));
+    assert.equal(f.arcade.state().snake.status,'paused');assert.equal(f.tick(),null);
   }finally{f.close();}
 });

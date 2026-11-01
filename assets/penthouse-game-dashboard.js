@@ -241,7 +241,7 @@ export function createArcade(container,{onPlay=()=>{},random=Math.random}={}){
   listen(doc,'visibilitychange',()=>{if(doc.hidden)pauseSnake('Paused while the page is hidden.');});
   listen(win,'blur',()=>pauseSnake());
   const dialog=root.closest('dialog');
-  if(dialog){listen(dialog,'close',()=>pauseSnake());listen(dialog,'cancel',event=>{if(inGame){event.preventDefault();overview();}});}
+  if(dialog){listen(dialog,'close',()=>{if(!dialog.open)pauseSnake();});listen(dialog,'cancel',event=>{if(inGame){event.preventDefault();overview();}});}
   $('[data-snake-board]').innerHTML=Array.from({length:256},()=>'<span></span>').join('');
   $('[data-2048-board]').innerHTML=Array.from({length:16},()=>'<span class="arcade-tile" role="img"></span>').join('');
   paintSnake();paint2048();paintSudoku();paintBlackjack();paintWord();buildCross();paintTic();overview(false);

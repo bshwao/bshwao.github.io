@@ -1,5 +1,11 @@
 # Release verification
 
+## Final interaction smoothing, local candidate — November 1, 2026
+
+This pass removes the camera snap when entering a room during a damped orbit, suppresses stale music-playback errors after interrupted transport actions, and prevents queued close events from pausing a reopened Snake game. Responsive Scene mode now moves keyboard focus before collapsing content, and reading-plan jumps honor explicit Reduced/Full motion preferences. Existing animation timing and tower spring effects are preserved. The changes are uncommitted and unpublished.
+
+All 221 source/server tests, 87 module/reference checks and five DOM/camera integration modes pass. The new camera regression also checks the first flight frame after an unsettled pointer orbit. Browser control was stopped with Escape before visual verification, so this checkpoint makes no new real-browser, WebGL or physical-device claim. See [the smoothing report](state/final-smoothing/README.md) for the tested source hashes and logs.
+
 ## Final review and polish, local candidate — October 28, 2026
 
 The local review fixes the phone preview server's audio MIME/range responses, virtual-terminal root listing and a queued dialog-close race affecting activity state and focus. Both preview commands now explain occupied ports without interrupting the existing server. The desktop EH—001 badge and palette chips are removed, the clock sits at the upper left, and stale documentation is corrected. These changes are uncommitted and unpublished.

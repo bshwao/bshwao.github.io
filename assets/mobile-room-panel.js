@@ -13,7 +13,10 @@ export function createMobileRoomPanel(page) {
     else if(item.right>bounds.right)navigation.scrollLeft+=item.right-bounds.right;
   }
   function sync(){
-    scroll.inert=media.matches&&current==='scene';
+    const collapsed=media.matches&&current==='scene';
+    if(collapsed&&scroll.contains(page.ownerDocument.activeElement))
+      controls.querySelector('[data-panel-view="scene"]').focus({preventScroll:true});
+    scroll.inert=collapsed;
     if(!media.matches&&controls.contains(page.ownerDocument.activeElement))
       page.querySelector('#interior-room-title')?.focus({preventScroll:true});
     refreshNavigation();
@@ -22,7 +25,6 @@ export function createMobileRoomPanel(page) {
     if(!['scene','split','read'].includes(value))return;
     current=value;page.dataset.roomPanel=value;
     for(const button of controls.querySelectorAll('[data-panel-view]'))button.setAttribute('aria-pressed',String(button.dataset.panelView===value));
-    if(value==='scene'&&scroll.contains(page.ownerDocument.activeElement))controls.querySelector('[data-panel-view="scene"]').focus({preventScroll:true});
     sync();
   }
   function click(event){const button=event.target.closest('[data-panel-view]');if(button)setView(button.dataset.panelView);}
