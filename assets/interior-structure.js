@@ -3,6 +3,7 @@ import { insetFootprint,interiorFloorHeight } from './tower-geometry.js';
 import { palette, sectionColors } from './color-theme.js';
 import { interiorDesigns, interiorRoomDesign } from './interior-design.js';
 import { buildBoxSurfaces, mergeSurfaceLines } from './surface-geometry.js';
+import { texturePenthouseMaterial } from './penthouse-textures.js';
 
 /** Shared plan coordinates for the physical floor, cap drawing and reading SVG. */
 export function planInteriorStructure(layout, unit) {
@@ -69,6 +70,8 @@ export function createInteriorStructure(section, content, layout, unit) {
   const colors = { structure: design.hall, accent: design.trim, glass: design.hall };
   const materials = Object.fromEntries(Object.entries(colors).map(([name, color]) =>
     [name, new T.MeshLambertMaterial({ color:'#ffffff',vertexColors:true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })]));
+  for (const [name, material] of Object.entries(materials))
+    texturePenthouseMaterial(material, name, 0, section.id);
   const line = new T.LineBasicMaterial({ color: design.outline, transparent: true, opacity: .4, depthWrite: false });
   const parts = new Map(Object.keys(colors).map(name => [name, []]));
   const lineParts = [], plainLines = [], rooms = [], features = [], solidBoxes = [];

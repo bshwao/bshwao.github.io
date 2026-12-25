@@ -74,16 +74,39 @@ export function furnishPenthouse(index, p, api) {
   function toyRobot(x,z) {
     interact(p,'Toy robot','bounce',()=>{
       for(const side of [-1,1]) {
-        part(x+side*.23,.18,z,.23,.36,.28,'equipment');
-        part(x+side*.23,.055,z+.07,.28,.11,.44,'ink');
-        part(x+side*.53,.67,z,.15,.55,.21,'structure',side*.18);
+        part(x+side*.2,.13,z+.035,.31,.18,.4,'ink');
+        part(x+side*.2,.22,z-.005,.29,.11,.34,'equipment');
+        cylinder(p,x+side*.2,.38,z,.12,.14,'structure');
+        const shin=cylinder(p,x+side*.2,.48,z,.105,.24,'equipment');shin.rotation.z=side*.06;
+        sphere(p,x+side*.2,.58,z,.13,'structure');
+        const thigh=cylinder(p,x+side*.2,.76,z,.13,.31,'equipment');thigh.rotation.z=side*.08;
+        cylinder(p,x+side*.2,.91,z,.16,.075,'ink');
+        const arm=cylinder(p,x+side*.48,.91,z,.09,.43,'structure');arm.rotation.z=side*.17;
+        sphere(p,x+side*.53,.69,z,.12,'equipment');
+        cylinder(p,x+side*.54,.52,z,.085,.16,'ink');
+        part(x+side*.54,.42,z+.035,.16,.11,.19,'equipment',side*.15);
+        part(x+side*.54,.405,z+.14,.075,.02,.02,'glass');
       }
-      part(x,.62,z,.67,.59,.43,'structure');
-      part(x,1.13,z,.83,.43,.5,'equipment');
-      part(x,1.12,z+.263,.66,.28,.025,'glass');
-      for(const side of [-1,1])part(x+side*.17,1.15,z+.282,.09,.07,.018,'ink');
-      part(x,1.39,z,.035,.13,.035,'ink');sphere(p,x,1.49,z,.08,'glass');
-      for(const side of [-1,1])cylinder(p,x+side*.17,.69,z+.235,.055,.025,'glass').rotation.x=Math.PI/2;
+      const body=sphere(p,x,.99,z,.42,'structure');body.scale.set(.43,.42,.31);
+      part(x,1.03,z+.274,.52,.43,.045,'equipment');
+      part(x,1.045,z+.301,.39,.24,.018,'glass');
+      part(x,1.1,z+.314,.23,.11,.01,'ink');
+      for(let i=0;i<3;i++)part(x-.11+i*.11,.94,z+.315,.055,.018,.01,'equipment');
+      for(const side of [-1,1]) {
+        cylinder(p,x+side*.25,.94,z+.308,.028,.018,'glass');
+        cylinder(p,x+side*.25,1.17,z+.308,.022,.018,'ink');
+      }
+      const neck=cylinder(p,x,1.28,z,.095,.16,'ink');
+      const head=sphere(p,x,1.52,z,.32,'equipment');head.scale.set(.39,.31,.32);
+      part(x,1.52,z+.278,.47,.21,.055,'structure');
+      for(const side of [-1,1]) {
+        sphere(p,x+side*.115,1.54,z+.314,.052,'glass');
+        sphere(p,x+side*.115,1.54,z+.354,.022,'ink');
+      }
+      part(x,1.42,z+.316,.12,.025,.012,'ink');
+      cylinder(p,x,1.83,z,.024,.25,'ink');
+      sphere(p,x,1.96,z,.07,'glass');
+      for(const side of [-1,1])cylinder(p,x+side*.37,1.49,z,.11,.15,'structure').rotation.z=Math.PI/2;
     });
   }
 
@@ -173,50 +196,171 @@ export function furnishPenthouse(index, p, api) {
   }else if(index===1) {
     note('Play lounge with a console, arcade, tabletop game and toy robot',()=>{
       rug(-.9,.2,4.1,4.6);
-      sofa(p,-1.1,1.05,Math.PI);
-      cabinet(-1.0,-2.65,3.75,.75,.85);
+      // A layered rug with a woven border and restrained corner details.
+      part(-.9,.027,.2,3.91,.006,4.39,'structure');
+      for(const x of [-2.77,.97])part(x,.031,.2,.018,.004,4.12,'equipment');
+      for(const z of [-1.82,2.22])part(-.9,.031,z,3.74,.004,.018,'equipment');
+      interact(p,'Lounge sofa','sofa',()=>{
+        const g=group(p,-1.1,0,1.05,Math.PI);
+        box(g,0,.36,0,3.45,.26,1.42,'structure');
+        box(g,0,.55,0,3.55,.46,1.5,'equipment');
+        for(const side of [-1,1]) {
+          box(g,side*1.53,.78,-.25,.48,.86,1.15,'structure');
+          box(g,side*1.52,.83,-.24,.39,.66,1.0,'equipment');
+          for(const legX of [side*1.42,side*1.67])for(const legZ of [-.48,.48])
+            cylinder(g,legX,.12,legZ,.055,.24,'ink');
+        }
+        for(const x of [-.78,.78]) {
+          box(g,x,.8,-.03,1.45,.19,1.12,'glass');
+          box(g,x,.92,-.43,1.36,.035,.025,'structure');
+          box(g,x,1.23,-.57,1.38,.88,.2,'equipment');
+          box(g,x,1.21,-.455,1.15,.65,.035,'glass');
+          box(g,x,1.25,-.433,.86,.015,.008,'equipment');
+        }
+        for(const x of [-1.56,-.52,.52,1.56])
+          box(g,x,.56,.52,.012,.31,.008,'ink');
+      });
+      // Low walnut media unit: separate carcass, plinth, drawer fronts and hardware.
+      part(-1,.38,-2.65,3.72,.62,.82,'structure');
+      part(-1,.735,-2.65,3.88,.12,.94,'equipment');
+      for(const x of [-2.63,.63])for(const z of [-2.99,-2.31])
+        part(x,.09,z,.12,.18,.12,'ink');
+      part(-1,.4,-2.225,3.52,.43,.045,'equipment');
+      for(const x of [-2.19,-1.39,.25]) {
+        part(x,.4,-2.19,.018,.3,.014,'structure');
+        part(x+.31,.4,-2.187,.018,.3,.014,'structure');
+        part(x+.155,.4,-2.174,.095,.026,.022,'ink');
+      }
       // Screen and bezel move together; the low media cabinet stays fixed.
-      part(-1,1.08,-2.65,.12,.5,.16,'ink');part(-1,.84,-2.65,1.1,.055,.42,'equipment');
+      part(-1,1.08,-2.65,.14,.48,.18,'ink');
+      part(-1,.84,-2.65,1.25,.07,.48,'equipment');
       interact(p,'Game screen','display',()=>{
         part(-1,2.2,-2.65,3.12,1.8,.15,'ink');
-        part(-1,2.2,-2.561,2.91,1.59,.025,'glass');
-        for(let col=0;col<7;col++) {
-          const height=.13*(1+((col*3)%5));
-          part(-2.12+col*.35,1.82+height/2,-2.54,.22,height,.018,col%2?'equipment':'structure');
+        part(-1,2.2,-2.566,2.99,1.68,.025,'structure');
+        part(-1,2.2,-2.548,2.88,1.57,.018,'glass');
+        part(-1,1.36,-2.536,.5,.025,.01,'equipment');
+        sphere(p,.43,1.36,-2.531,.018,'glass');
+        for(let col=0;col<8;col++) {
+          const height=.11*(1+((col*3)%5));
+          part(-2.13+col*.325,1.79+height/2,-2.532,.19,height,.012,col%2?'equipment':'structure');
         }
-        part(-1,2.63,-2.54,1.53,.038,.018,'equipment');
+        part(-.4,2.63,-2.531,1.33,.035,.012,'equipment');
+        for(let i=0;i<3;i++)part(.13+i*.12,2.63,-2.526,.06,.012,.006,'glass');
       });
       interact(p,'Game console','display',()=>{
-        part(.28,1.02,-2.58,.4,.37,.48,'equipment');
-        part(.28,1.02,-2.326,.25,.2,.018,'ink');
-        part(.28,1.16,-2.31,.04,.03,.02,'glass');
+        part(.28,.91,-2.58,.66,.22,.48,'ink');
+        part(.28,1.035,-2.58,.62,.075,.44,'equipment');
+        part(.28,1.078,-2.58,.55,.018,.38,'structure');
+        part(.28,.91,-2.326,.43,.13,.018,'structure');
+        part(.28,.91,-2.312,.34,.045,.01,'ink');
+        part(.28,1.01,-2.309,.12,.012,.008,'glass');
+        for(let i=0;i<5;i++)part(.03+i*.045,.9,-2.307,.014,.045,.008,'ink');
+        for(const x of [-.02,.58])part(x,.82,-2.58,.035,.025,.25,'ink');
+        for(let i=0;i<4;i++)part(.07+i*.12,1.088,-2.68,.055,.008,.012,'ink');
       });
-      part(-1.1,.58,-.55,2.3,.12,1.0,'structure');
-      for(const x of [-2.03,-.17])for(const z of [-.9,-.2])part(x,.27,z,.08,.54,.08,'equipment');
-      part(-1.58,.66,-.55,.94,.035,.83,'equipment');
-      for(let row=0;row<3;row++)for(let col=0;col<3;col++)part(-1.89+col*.31,.683,-.82+row*.27,.275,.012,.235,(row+col)%2?'glass':'structure');
+      // Coffee-height game table with a solid apron, splayed feet and inlaid board.
+      part(-1.1,.58,-.55,2.3,.15,1.0,'structure');
+      for(const x of [-2.03,-.17])for(const z of [-.9,-.2]) {
+        const leg=part(x,.29,z,.12,.52,.12,'equipment',Math.sign(x+1.1)*.035);
+        leg.rotation.z=Math.sign(x+1.1)*.035;
+        part(x,.055,z,.19,.055,.17,'ink');
+      }
+      part(-1.1,.47,-.55,1.92,.1,.78,'equipment');
+      part(-1.58,.66,-.55,.98,.045,.87,'ink');
+      part(-1.58,.688,-.55,.91,.018,.8,'structure');
+      for(let row=0;row<8;row++)for(let col=0;col<8;col++)
+        part(-1.9475+col*.105,.701,-.9+row*.1,.103,.009,.098,(row+col)%2?'structure':'glass');
+      for(const x of [-1.1])for(const z of [-.8,-.3])part(x,.704,z,.84,.006,.012,'equipment');
       interact(p,'Tabletop game pieces','bounce',()=>{
-        for(const [x,z,material]of [[-1.89,-.82,'ink'],[-1.58,-.55,'equipment'],[-1.27,-.28,'ink']]) {
-          cylinder(p,x,.73,z,.075,.07,material);sphere(p,x,.8,z,.07,material);
+        for(const [x,z,material]of [[-1.91,-.81,'ink'],[-1.7,-.81,'ink'],[-1.49,-.81,'ink'],[-1.28,-.81,'ink'],
+          [-1.805,-.51,'equipment'],[-1.595,-.51,'equipment'],[-1.385,-.51,'equipment']]) {
+          cylinder(p,x,.72,z,.041,.025,material);
+          cylinder(p,x,.744,z,.029,.025,material==='ink'?'structure':'glass');
+          cylinder(p,x,.766,z,.019,.022,material);
+          sphere(p,x,.786,z,.022,material);
         }
       });
       interact(p,'Game controller','bounce',()=>{
-        part(-.43,.73,-.49,.66,.14,.35,'equipment');
-        for(const side of [-1,1])part(-.43+side*.25,.68,-.34,.16,.18,.27,'equipment',side*.18);
-        part(-.61,.812,-.49,.15,.018,.045,'ink');part(-.61,.812,-.49,.045,.018,.15,'ink');
-        for(const [dx,dz]of [[0,-.055],[.07,0],[0,.055],[-.07,0]])cylinder(p,-.25+dx,.813,-.49+dz,.026,.025,'glass');
+        const body=part(-.43,.755,-.49,.72,.16,.36,'structure');
+        body.rotation.x=-.08;
+        for(const side of [-1,1]) {
+          const grip=sphere(p,-.43+side*.245,.68,-.39,.16,'equipment');
+          grip.scale.set(.17,.105,.23);grip.rotation.x=-.2;
+        }
+        part(-.43,.835,-.49,.52,.018,.28,'equipment');
+        for(const x of [-.68,-.18]) {
+          part(x,.85,-.49,.11,.018,.018,'ink');
+          part(x,.85,-.49,.018,.018,.11,'ink');
+        }
+        for(const [dx,dz]of [[0,-.06],[.07,0],[0,.06],[-.07,0]]) {
+          const stick=sphere(p,-.25+dx,.858,-.49+dz,.045,'ink');stick.scale.set(.042,.018,.042);
+        }
+        for(const [dx,dz]of [[0,-.055],[.055,0],[0,.055],[-.055,0]]) {
+          cylinder(p,-.02+dx,.848,-.49+dz,.022,.018,'glass');
+        }
+        for(const side of [-1,1])for(const z of [-.58,-.4])
+          part(-.43+side*.24,.84,z,.12,.025,.045,'ink',side*.12);
+        part(-.43,.68,-.666,.13,.045,.028,'ink');
       });
       interact(p,'Arcade machine','display',()=>{
-        part(2.65,1.1,-1.7,1.15,2.2,.95,'equipment');
-        part(2.65,1.58,-1.205,.94,.78,.035,'ink');part(2.65,1.58,-1.177,.79,.63,.018,'glass');
-        for(let i=0;i<3;i++)part(2.39+i*.26,1.48+i*.13,-1.161,.13,.1,.014,'structure');
-        part(2.65,2.13,-1.184,.92,.17,.035,'structure');
-        part(2.65,.99,-1.04,1.2,.12,.45,'structure');
-        cylinder(p,2.42,1.12,-1.03,.045,.18,'ink');sphere(p,2.42,1.24,-1.03,.09,'equipment');
-        for(const x of [2.7,2.91])cylinder(p,x,1.075,-1.03,.065,.055,'glass');
-        part(2.65,.35,-1.204,.66,.14,.025,'ink');
+        part(2.65,1.08,-1.7,1.12,2.08,.92,'equipment');
+        for(const side of [-1,1]) {
+          part(2.65+side*.575,1.1,-1.7,.045,2.0,.88,'structure');
+          part(2.65+side*.603,1.13,-1.7,.012,1.86,.72,'equipment');
+        }
+        for(const x of [2.26,3.04])for(const z of [-2.02,-1.39])part(x,.1,z,.15,.18,.16,'ink');
+        part(2.65,.25,-1.7,.88,.28,.76,'ink');
+        // Recessed display with a separate glass face, gasket and lower trim.
+        part(2.65,1.62,-1.205,.98,.83,.075,'structure');
+        part(2.65,1.62,-1.161,.84,.69,.028,'ink');
+        part(2.65,1.62,-1.143,.75,.60,.014,'glass');
+        for(let i=0;i<5;i++) {
+          const height=.08+(i%3)*.06;
+          part(2.42+i*.115,1.48+height/2,-1.132,.055,height,.009,i%2?'equipment':'structure');
+        }
+        part(2.65,2.105,-1.159,1.0,.22,.08,'ink');
+        part(2.65,2.105,-1.112,.84,.12,.018,'glass');
+        part(2.65,2.105,-1.1,.61,.018,.008,'equipment');
+        // Forward-sloping control deck, joysticks, buttons and cabinet screws.
+        const deck=part(2.65,1.12,-1.07,1.12,.13,.47,'structure');
+        deck.rotation.x=-.16;
+        const control=part(2.65,1.19,-.96,.88,.035,.32,'equipment');
+        control.rotation.x=-.16;
+        for(const x of [2.38,2.9]) {
+          cylinder(p,x,1.27,-.99,.035,.17,'ink');
+          const knob=sphere(p,x,1.365,-.99,.075,'glass');knob.scale.set(.075,.055,.075);
+        }
+        for(const x of [2.55,2.75]) {
+          cylinder(p,x,1.235,-.88,.063,.035,'equipment');
+          cylinder(p,x,1.255,-.88,.043,.016,'glass');
+        }
+        part(2.65,.52,-1.22,.64,.34,.035,'structure');
+        part(2.65,.51,-1.196,.45,.018,.012,'ink');
+        for(const x of [2.37,2.93])for(const y of [.37,1.9]) {
+          const bolt=cylinder(p,x,y,-1.218,.018,.018,'ink');bolt.rotation.x=Math.PI/2;
+        }
+        for(let i=0;i<5;i++)part(2.47+i*.09,.83,-1.214,.035,.012,.012,'ink');
+        part(2.65,.36,-1.215,.75,.06,.025,'equipment');
       });
-      toyRobot(2.48,1.35);plant(p,-3.2,-2.45);
+      toyRobot(2.48,1.35);
+      interact(p,'Potted plant','plant',()=>{
+        cylinder(p,-3.2,.3,-2.45,.31,.58,'equipment');
+        cylinder(p,-3.2,.59,-2.45,.34,.075,'structure');
+        cylinder(p,-3.2,.635,-2.45,.28,.018,'ink');
+        cylinder(p,-3.2,.76,-2.45,.035,.25,'glass');
+        for(let i=0;i<13;i++) {
+          const angle=i*2.399,r=.14+(i%3)*.055,baseY=.77+(i%4)*.04;
+          const dx=Math.cos(angle)*r,dz=Math.sin(angle)*r;
+          wire(p,[[-3.2,.68,-2.45],[-3.2+dx*.5,baseY+.2,-2.45+dz*.5],[-3.2+dx,baseY+.42,-2.45+dz]],'structure',.012);
+          const leaf=sphere(p,-3.2+dx,baseY+.42,-2.45+dz,.22,'glass');
+          leaf.scale.set(.09,.27,.06);leaf.rotation.z=Math.cos(angle)*.55;leaf.rotation.x=Math.sin(angle)*.35;
+        }
+        for(let i=0;i<4;i++) {
+          const angle=i*1.57;
+          const leaf=sphere(p,-3.2+Math.cos(angle)*.07,1.1,-2.45+Math.sin(angle)*.07,.19,'equipment');
+          leaf.scale.set(.075,.25,.065);leaf.rotation.z=Math.cos(angle)*.65;leaf.rotation.x=Math.sin(angle)*.5;
+        }
+      });
     });
   }else if(index===2) {
     note('Listening nook with a spinning vinyl record and playable keyboard',()=>{

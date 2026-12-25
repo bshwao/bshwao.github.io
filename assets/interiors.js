@@ -9,6 +9,7 @@ import { createInteriorStructure } from './interior-structure.js';
 import { createObjectInteractions } from './object-interactions.js';
 import { buildBoxSurfaces } from './surface-geometry.js';
 import { furnishPenthouse, furnishPenthouseExtensions } from './penthouse-details.js';
+import { texturePenthouseMaterial } from './penthouse-textures.js';
 
 // Separate shell pieces and cushions avoid exposed coplanar faces after batching.
 export const sofaPanels = [
@@ -469,6 +470,7 @@ export function createInterior(section, content) {
           .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), interiorFade);');
       };
       material.customProgramCacheKey = () => 'interior-object-finishes-v1';
+      texturePenthouseMaterial(material, name, index, section.id);
       const geometry = combineGeometry(bucket.geometries, ['position', 'normal', 'color']);
       attachRanges(geometry, bucket.ranges);
       const mesh = new T.Mesh(geometry, material);

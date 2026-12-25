@@ -87,6 +87,37 @@ test('object responses stay isolated, retrigger safely, and remove spatial motio
   assert.ok(parts.every(part => part.geometry.attributes.color.getZ(part.start) === part.baseColors[2]));
 });
 
+test('every inhabited floor applies section-aware procedural textures to batched objects and architecture',()=>{
+  for(const section of sections){
+    const interior=createInterior(section,floorContent[section.id]);
+    for(const room of interior.rooms){
+      assert.ok(room.group.children.some(mesh=>{
+        const key=mesh.material?.customProgramCacheKey?.();
+        return typeof key==='string'&&key.includes('penthouse-realistic-v1')&&key.includes(section.id);
+      }),`${section.id}: furnished room objects use realistic procedural finishes`);
+    }
+    const architecture=interior.group.children.find(node=>node.name==='interior-floor-architecture');
+    assert.ok(architecture?.children.some(mesh=>{
+      const key=mesh.material?.customProgramCacheKey?.();
+      return typeof key==='string'&&key.includes('penthouse-realistic-v1')&&key.includes(section.id);
+    }),`${section.id}: fixed architecture uses realistic procedural finishes`);
+  }
+});
+
+test('play lounge objects have detailed independent physical models',()=>{
+  const interior=createInterior(sections.find(section=>section.id==='penthouse'),floorContent.penthouse);
+  const lounge=interior.interactions.objects.filter(object=>object.roomIndex===1);
+  const minimumRanges=new Map([
+    ['Lounge sofa',30],['Game screen',15],['Game console',10],['Tabletop game pieces',45],
+    ['Game controller',25],['Arcade machine',40],['Toy robot',60],['Potted plant',50],
+  ]);
+  for(const [name,minimum]of minimumRanges){
+    const object=lounge.find(item=>item.name===name);
+    assert.ok(object,`${name}: remains individually interactive`);
+    assert.ok(object.parts.length>=minimum,`${name}: includes layered geometry and realistic detail`);
+  }
+});
+
 test('penthouse bedding and toys provide visible finite movement with a reduced-motion alternative',()=>{
   const section=sections.find(section=>section.id==='penthouse'),interior=createInterior(section,floorContent.penthouse),controls=interior.interactions;
   for(const name of ['Pillows and duvet','Toy robot','Vinyl record','Telescope']){
