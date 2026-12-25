@@ -82,7 +82,9 @@ test('night environment is smooth, static, world-oriented and independent of int
   environment.update(camera,0);assert.equal(environment.root.visible,false);
   const material=applyTowerGlazing(new T.MeshLambertMaterial(),42.525),shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
   material.onBeforeCompile(shader);assert.equal(shader.uniforms.towerSectionLow.value,42.525);
-  assert.ok(shader.fragmentShader.includes('floor(cell/vec2(4.0,3.0))'),'Warm windows form fixed physical groups');
+  assert.ok(shader.fragmentShader.includes('towerWindowDensity'),'Warm windows use randomized sparse occupancy');
+  assert.ok(shader.fragmentShader.includes('towerWindowSeed'),'Warm windows vary across reloads');
+  assert.ok(shader.fragmentShader.includes('step(1.0-towerWindowDensity,paneNoise)'),'The density threshold supports sparse and all-lit states');
 });
 
 test('city blur isolates the sharp subject, caches unchanged views, and releases its bounded targets',()=>{

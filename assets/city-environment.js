@@ -95,17 +95,22 @@ export function createCityEnvironment(initialTime=readCityTime()) {
   }};
 }
 
-/** Crisp physical bays and fixed, grouped warm windows on the main elevations. */
+/** Crisp physical bays and randomized warm windows on the main elevations. */
+const towerWindowSeed=(Math.random()*100000.0).toFixed(3);
+const towerWindowDensity=Math.random()<.025?1:.10+.08*Math.random();
+
 export function applyTowerGlazing(material,sectionLow) {
   material.precision='highp';
   const night={value:0};material.userData.cityNight=night;
   material.onBeforeCompile=shader=>{
     shader.uniforms.towerSectionLow={value:sectionLow};
+    shader.uniforms.towerWindowSeed={value:Number(towerWindowSeed)};
+    shader.uniforms.towerWindowDensity={value:towerWindowDensity};
     shader.uniforms.towerNight=night;
     shader.vertexShader=`attribute vec3 towerNightColor;varying vec3 nightFacadeColor;\n${shader.vertexShader}`.replace('#include <color_vertex>','#include <color_vertex>\nnightFacadeColor=towerNightColor;');
     shader.fragmentShader=`varying vec3 nightFacadeColor;\n${shader.fragmentShader}`;
     shader.vertexShader=`uniform float towerSectionLow;varying vec3 towerPoint;varying vec3 towerNormal;\n${shader.vertexShader}`.replace('#include <begin_vertex>',`#include <begin_vertex>\ntowerPoint=position+vec3(0.0,towerSectionLow,0.0);towerNormal=normal;`);
-    shader.fragmentShader=`uniform float towerNight;varying vec3 towerPoint;varying vec3 towerNormal;\n${shader.fragmentShader}`.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.fragmentShader=`uniform float towerNight,towerWindowSeed,towerWindowDensity;varying vec3 towerPoint;varying vec3 towerNormal;\n${shader.fragmentShader}`.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 n=normalize(towerNormal);
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*nightFacadeColor,towerNight);
       float across=abs(n.x)>.5?towerPoint.z:towerPoint.x;
@@ -116,12 +121,13 @@ export function applyTowerGlazing(material,sectionLow) {
       float paneY=smoothstep(.12-aa.y,.12+aa.y,f.y)*(1.0-smoothstep(.84-aa.y,.84+aa.y,f.y));
       float resolved=1.0-smoothstep(.28,.9,max(pixel.x,pixel.y));
       float pane=mix(.5472,paneX*paneY,resolved)*(1.0-step(.4,abs(n.y)));
-      float paneNoise=fract(sin(dot(floor(cell),vec2(13.7,67.1)))*43758.5453);
-      float lit=mix(.16,step(.72,paneNoise),resolved);
+      vec2 windowCell=floor(cell)+vec2(towerWindowSeed,towerWindowSeed*.618);
+      float paneNoise=fract(sin(dot(windowCell,vec2(13.7,67.1)))*43758.5453);
+      float lit=mix(.16,step(1.0-towerWindowDensity,paneNoise),resolved);
       diffuseColor.rgb*=mix(.52,1.12,pane);
       diffuseColor.rgb+=vec3(.12,.055,.012)*lit*pane;
     `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.85,.45,.13)*lit*pane*towerNight*.75;');
   };
-  material.customProgramCacheKey=()=>`tower-glazing-v5-pane-lit`;
+  material.customProgramCacheKey=()=>`tower-glazing-v6-random-sparse-lit`;
   return material;
 }
