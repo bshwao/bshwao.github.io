@@ -1,9 +1,3 @@
-# Eric Hsu — Structures & Systems
-
-An interactive portfolio for Eric Hsu, an electrical engineering student at McGill University. Visitors explore a three-dimensional city, unfold its central tower, and enter rooms containing projects, experience, education, and contact information.
-
-The site is a static application built with JavaScript and Three.js, hosted on GitHub Pages. A separate reading view provides the complete portfolio without requiring WebGL.
-
 [Live portfolio](https://bshwao.github.io/) · [Reading view](https://bshwao.github.io/reading.html)
 
 ## Features
@@ -11,30 +5,10 @@ The site is a static application built with JavaScript and Three.js, hosted on G
 - **Six floors and 23 rooms:** five portfolio sections and a visitor penthouse, with distinct interiors and interactive furnishings.
 - **Island setting:** a connected city, residential neighborhoods, river crossings, coastline, ocean, forests, and varied mountain terrain.
 - **Local-time environment:** coordinated sky, exterior lighting, illuminated windows, and a device-local clock.
-- **Penthouse activities:** an audio-reactive music visualizer, local audio import, a seven-game dashboard (Blackjack, Word Guess, mini crosswords, Snake, 2048, Sudoku, and noughts and crosses), a bedroom desktop, atmosphere presets, and an interactive star atlas.
+- **Penthouse activities:** an audio-reactive music visualizer, local audio import, a game dashboard (Blackjack, Word Guess, mini crosswords, Snake, 2048, Sudoku, and noughts and crosses), a bedroom desktop, atmosphere presets, and an interactive star atlas.
 - **Accessible navigation:** keyboard and touch controls, shareable room URLs, reduced motion, a low-graphics setting, and a complete reading fallback.
 
-Included music is original synthesized audio released under CC0. Imported audio remains on the visitor's device. The star atlas uses an offline catalog; it does not represent a location-specific live sky.
-
-## Local development
-
-Use **Node.js 24**, matching the repository's CI configuration.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The preview server binds to the local computer. There is no production build step, and runtime assets are served from the repository.
-
-If port 4173 is occupied, select another port. In PowerShell:
-
-```powershell
-$env:PORT = 4175
-npm run dev
-```
-
-Then open [http://127.0.0.1:4175](http://127.0.0.1:4175). The 3D experience requires a browser with WebGL 2 support; the reading page remains available when 3D rendering is unavailable.
+Included music is original synthesized audio released under CC0. 
 
 ## Navigation
 
