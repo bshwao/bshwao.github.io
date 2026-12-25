@@ -99,8 +99,6 @@ function selectRoom(index, { focus = false, moveCamera = true, writeRoute = true
 function sectionMarkup(id) {
   const section = sections.find(item => item.id === id);
   const content = floorContent[id];
-  $('#spatial-level').textContent = `LEVEL ${section.number} / ${section.theme.toUpperCase()}`;
-  $('#spatial-title').textContent = section.name;
   $('#station-navigation').innerHTML = content.rooms.map((room, i) => `<button type="button" data-station="${i}" aria-pressed="${i === 0}" aria-label="Explore room ${escape(room.number)}: ${escape(room.name)}"><span>${escape(room.number)}</span>${escape(room.name)}<span class="station-navigation-arrow" aria-hidden="true">↗</span></button>`).join('');
   $('#station-markers').innerHTML = content.rooms.map((room, i) => `<button type="button" class="station-marker" data-station="${i}" aria-pressed="${i === 0}" aria-label="Explore room ${escape(room.number)}: ${escape(room.name)}"><span>${escape(room.number)}</span><span class="station-marker-label" aria-hidden="true">${escape(room.name)}<span class="station-marker-action">Explore room ↗</span></span></button>`).join('');
   observeLabels();
@@ -155,7 +153,6 @@ function syncRoute({ instant = false, force = false } = {}) {
   page.classList.remove('is-settled');
   $('#interior-panel').inert = true;
   $('#interior-panel').hidden = mode !== 'section';
-  $('#spatial-heading').hidden = mode !== 'section';
   $('#back-to-structure').hidden = mode !== 'section';
   $('#collapse-structure').hidden = mode !== 'explore';
   $('#unfold-structure').inert = mode !== 'tower';
@@ -317,7 +314,6 @@ async function start() {
     <div class="station-markers" id="station-markers" role="group" aria-label="Rooms in this interior" aria-hidden="true" inert></div>
     <button type="button" class="structure-action" id="back-to-structure" hidden>↖ <span>Back to tower</span></button>
     <button type="button" class="structure-action" id="collapse-structure" hidden>↙ <span>Collapse structure</span></button>
-    <header class="spatial-heading" id="spatial-heading" hidden><p class="spatial-eyebrow" id="spatial-level"></p><h2 id="spatial-title"></h2></header>
     <aside class="interior-panel" id="interior-panel" aria-label="Interior portfolio content" hidden inert>
       <div class="panel-drawing-index" aria-hidden="true">E.H. / INHABITED SPACES <span>01—04</span></div>
       <div class="room-panel-views" id="room-panel-views" role="group" aria-label="Room panel view"><button type="button" data-panel-view="scene" aria-label="Show scene" aria-pressed="false" aria-controls="interior-scroll">Scene</button><button type="button" data-panel-view="split" aria-label="Split view" aria-pressed="true" aria-controls="interior-scroll">Split</button><button type="button" data-panel-view="read" aria-label="Read room details" aria-pressed="false" aria-controls="interior-scroll">Read</button></div>
@@ -424,7 +420,12 @@ async function start() {
     if (station) { selectRoom(Number(station.dataset.station), { focus: station.classList.contains('station-marker') }); return; }
     const section = event.target.closest('button[data-section], a[data-section]');
     if (!section || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); navigate(section.dataset.section);
+    event.preventDefault();
+    section.classList.remove('is-bouncing');
+    void section.offsetWidth;
+    section.classList.add('is-bouncing');
+    section.addEventListener('animationend', () => section.classList.remove('is-bouncing'), { once: true });
+    navigate(section.dataset.section);
   });
   const objectButton = node => node?.closest?.('[data-room-object]');
   const objectControls = $('#interior-content');

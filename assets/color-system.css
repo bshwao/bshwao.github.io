@@ -19,8 +19,8 @@ html, body, .tower-page, dialog.floor-view { background: var(--paper); color: va
 .material-key time { border-left: 1px solid var(--line); padding-left: 9px; color: var(--ink); font: 10px/1.5 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .tower-label { border-left: 2px solid var(--accent); }
 .tower-label-name { color: var(--ink); }
-.tower-label:hover .tower-label-name, .tower-label:focus-visible .tower-label-name { color: var(--accent-ink); }
-.tower-label:hover, .tower-label:focus-visible { background: var(--accent-tint); }
+.tower-label:hover .tower-label-name, .tower-label:focus-visible .tower-label-name { color: var(--ink); }
+.tower-label:hover, .tower-label:focus-visible { background: color-mix(in srgb,var(--accent-ink) 18%,var(--raised)); filter: brightness(.82); }
 .tower-label::before { background: var(--accent); }
 .tower-label::after { border-color: var(--accent-ink); background: var(--raised); }
 .spatial-heading { border-top: 2px solid var(--accent); }

@@ -32,7 +32,13 @@
 .tower-labels[data-layout="dock"] .tower-label-subtitle, .tower-labels[data-layout="dock"] .tower-label::before, .tower-labels[data-layout="dock"] .tower-label::after { display: none; }
 .tower-label-name { font: 400 26px/1.2 var(--serif); letter-spacing: -.035em; }
 .tower-label-subtitle { font: 7px/1.6 var(--mono); color: var(--muted); letter-spacing: .03em; margin-top: 6px; }
-.tower-label:hover .tower-label-name, .tower-label:focus-visible .tower-label-name { text-decoration: underline; text-underline-offset: 5px; }
+.tower-label { transition: background 160ms ease, filter 160ms ease, translate 160ms ease; }
+.tower-label.is-bouncing { animation: tower-label-bounce 420ms cubic-bezier(.2,.75,.25,1); }
+@keyframes tower-label-bounce {
+  0%,100% { translate: 0 0; }
+  38% { translate: 0 -9px; }
+  68% { translate: 0 3px; }
+}
 .structure-action { position: absolute; left: 32px; top: 65px; z-index: 5; display: flex; gap: 13px; align-items: center; min-height: 44px; background: rgba(var(--raised-rgb),0.941); border: 0; padding: 8px 10px 8px 0; font: 10px/1.6 var(--mono); }
 #collapse-structure { top: 65px; }
 .spatial-heading { position: absolute; top: 24px; left: calc((100% - min(390px,34vw)) / 2); transform: translateX(-50%); z-index: 3; text-align: center; pointer-events: none; white-space: nowrap; }
