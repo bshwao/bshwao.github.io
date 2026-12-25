@@ -14,6 +14,8 @@ test('both entry pages share a real, correctly sized social card and canonical U
   for (const file of ['index.html', 'reading.html']) {
     const source = await readFile(resolve(root, file), 'utf8');
     const canonical = file === 'index.html' ? site : `${site}reading.html`;
+    assert.ok(source.includes('<title>Eric Hsu</title>'));
+    assert.ok(source.includes('<meta property="og:title" content="Eric Hsu">'));
     assert.ok(source.includes(`<link rel="canonical" href="${canonical}">`));
     assert.ok(source.includes(`<meta property="og:url" content="${canonical}">`));
     assert.ok(source.includes(`<meta property="og:image" content="${site}assets/social-preview.png">`));

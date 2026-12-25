@@ -1,8 +1,8 @@
 /** Authoritative colors for the scene and generated, script-free website styles. */
 export const palette = Object.freeze({
   paper: '#f4f1e8', raised: '#fbf8f1', ink: '#414842', muted: '#555e55',
-  line: '#c6c8bb', draft: '#a5aaa1', teal: '#57a89d', blue: '#658ab3',
-  coral: '#bf5940', mustard: '#b99131', rose: '#ac536c', sage: '#88a470',
+  line: '#c6c8bb', draft: '#a5aaa1', teal: '#31bfb0', blue: '#4f89d9',
+  coral: '#dd5a3f', mustard: '#d7b11f', rose: '#c93d70', sage: '#7baa55',
   stone: '#e3dfd2', timber: '#d9c8a5', glass: '#bed9cf', shadow: '#aaa697',
   structure: '#e8e4d6', grid: '#d8d9cc', street: '#deded3', paving: '#e9e6da',
   warmInk: '#8c6252', tealInk: '#4d7568', sky: '#fffdf4', bounce: '#b5b8a9', fill: '#dce6dc',

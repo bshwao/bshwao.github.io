@@ -31,9 +31,9 @@ export function renderReadingPage() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="${palette.paper}">
-  <title>${escape(profile.name)} — Portfolio reading view</title>
+  <title>${escape(profile.name)}</title>
   <meta name="description" content="${escape(`${profile.name}'s projects, engineering experience, education, skills, and contact information. Electrical engineering at ${profile.university}, ${profile.location}.`)}">
-  <meta property="og:title" content="${escape(profile.name)} — Portfolio reading view">
+  <meta property="og:title" content="${escape(profile.name)}">
   <meta property="og:description" content="Projects, experience, education, skills, and contact information in a complete, accessible portfolio.">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="${site}reading.html">
@@ -56,7 +56,7 @@ export function renderReadingPage() {
   <a class="skip-link" href="#portfolio">Skip to portfolio</a>
   <div class="reading-sheet">
     <header class="reading-header">
-      <a class="drawing-label" href="./index.html">E.H. / Structures &amp; systems <span aria-hidden="true">↗</span></a>
+      <a class="drawing-label" href="./index.html">Eric Hsu <span aria-hidden="true">↗</span></a>
       <p class="drawing-label">Portfolio / Reading view</p>
       <h1>${escape(profile.name)}</h1>
       <p class="intro">Electrical engineering at ${escape(profile.university)}.</p>

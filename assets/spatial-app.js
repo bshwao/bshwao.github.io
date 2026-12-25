@@ -134,8 +134,7 @@ function syncRoute({ instant = false, force = false } = {}) {
   if(id!=='penthouse')penthouseExperiences?.mount(id,null);
   page.dataset.sectionTheme = id || '';
   currentRoomIndex = roomIndex;
-  const sectionName = sections.find(section => section.id === id)?.name;
-  document.title = id ? `${roomIndex === null ? '' : `${floorContent[id].rooms[roomIndex].title} · `}${sectionName} — Eric Hsu` : defaultTitle;
+  document.title = defaultTitle;
   const projectId = id === 'projects' && roomIndex !== null ? floorContent.projects.rooms[roomIndex].projectId : null;
   $('#complete-portfolio').href = `./reading.html${projectId ? `#project-${projectId}` : id ? `#${id === 'resume' ? 'education' : id}` : ''}`;
   $('#complete-portfolio').textContent = projectId ? 'Full case study ↗' : 'Full portfolio ↗';
@@ -279,7 +278,7 @@ function useFallback() {
   for (const name of [...page.attributes].map(attribute => attribute.name)) if (name.startsWith('data-') || name === 'style') page.removeAttribute(name);
   const route = parseRoute(location.hash);
   const anchor = route.sectionId === 'projects' && route.roomIndex !== null ? `project-${floorContent.projects.rooms[route.roomIndex].projectId}` : route.sectionId === 'resume' ? 'education' : route.sectionId;
-  page.innerHTML = `<section class="unavailable-content" aria-labelledby="unavailable-title"><p class="spatial-eyebrow">ERIC HSU / STRUCTURES & SYSTEMS</p><h1 id="unavailable-title" tabindex="-1">The 3D view is unavailable.</h1><p>Try reloading to open the 3D structure, or read the complete portfolio below.</p><button type="button" id="retry-spatial">Reload 3D view ↗</button><a href="./reading.html${anchor ? `#${anchor}` : ''}" id="unavailable-portfolio">Read the complete portfolio ↗</a><nav aria-label="Portfolio sections">${sections.map(section => `<a href="./reading.html#${section.id === 'resume' ? 'education' : section.id}">${escape(section.name)}</a>`).join('')}</nav></section>`;
+  page.innerHTML = `<section class="unavailable-content" aria-labelledby="unavailable-title"><p class="spatial-eyebrow">ERIC HSU / PORTFOLIO</p><h1 id="unavailable-title" tabindex="-1">The 3D view is unavailable.</h1><p>Try reloading to open the 3D structure, or read the complete portfolio below.</p><button type="button" id="retry-spatial">Reload 3D view ↗</button><a href="./reading.html${anchor ? `#${anchor}` : ''}" id="unavailable-portfolio">Read the complete portfolio ↗</a><nav aria-label="Portfolio sections">${sections.map(section => `<a href="./reading.html#${section.id === 'resume' ? 'education' : section.id}">${escape(section.name)}</a>`).join('')}</nav></section>`;
   $('#retry-spatial').addEventListener('click', () => location.reload());
   $('#unavailable-title').focus({ preventScroll: true });
 }
@@ -297,7 +296,7 @@ async function start() {
   addEventListener('pagehide', event => { if (!event.persisted) {intro.dispose();penthouseExperiences?.dispose();} });
   page.className = 'tower-page spatial';
   page.innerHTML = `
-    <h1 class="sr-only">Eric Hsu — Electrical Engineering, Projects, and Experience</h1>
+    <h1 class="sr-only">Eric Hsu</h1>
     <div class="spatial-stage" id="spatial-stage"></div>
     <div class="material-key"><small aria-hidden="true">CITY / LOCAL TIME</small><time id="local-clock" aria-live="off"></time></div>
     <div class="spatial-tools" role="group" aria-label="View controls">
