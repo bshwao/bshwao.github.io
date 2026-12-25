@@ -2,11 +2,11 @@
 
 ## Features
 
-- **Six floors and 23 rooms:** five portfolio sections and a visitor penthouse, with distinct interiors and interactive furnishings.
-- **Island setting:** a connected city, residential neighborhoods, river crossings, coastline, ocean, forests, and varied mountain terrain.
-- **Local-time environment:** coordinated sky, exterior lighting, illuminated windows, and a device-local clock.
-- **Penthouse activities:** an audio-reactive music visualizer, local audio import, a game dashboard (Blackjack, Word Guess, mini crosswords, Snake, 2048, Sudoku, and noughts and crosses), a bedroom desktop, atmosphere presets, and an interactive star atlas.
-- **Accessible navigation:** keyboard and touch controls, shareable room URLs, reduced motion, a low-graphics setting, and a complete reading fallback.
+- **Six floors and 23 rooms:** five portfolio sections and a  penthouse, with  interiors and interactive furnishings.
+- **Island setting:** a connected city, neighborhoods, river, coastline, ocean, forests, and varied mountain terrain.
+- **Local-time environment:** coordinated sky, lighting, windows, and a device-local clock.
+- **Penthouse activities:** an audio-reactive music visualizer, local audio import, a game dashboard, a bedroom, atmosphere presets, and an interactive star atlas.
+- **Accessible navigation:** keyboard and touch controls, shareable room URLs, reduced motion, a low-graphics setting, and a simplified reading.
 
 Included music is original synthesized audio released under CC0. 
 
@@ -14,17 +14,17 @@ Included music is original synthesized audio released under CC0.
 
 | Input or control | Action |
 | --- | --- |
-| Left mouse drag or one-finger drag | Orbit the current view |
-| Mouse wheel, middle-button drag, or pinch | Zoom within the current view's limits |
-| Click or tap | Select the tower, a floor, a room, or an object |
+| Left mouse drag or one-finger drag | Orbit Current View|
+| Mouse wheel, middle-button drag, or pinch | Zoom |
+| Click or tap | Selection |
 | Arrow keys with the canvas focused | Orbit |
 | `+` / `-` | Zoom |
 | Enter / Space with the canvas focused | Unfold the tower |
-| Escape | Return through room, floor, and tower views |
-| Reset view | Restore the current view's default framing |
-| Reading view | Open an accessible section view |
+| Escape | Return |
+| Reset view | Restore Default Framing |
+| Reading view | Open Reading View |
 
-Settings contains motion, graphics, and introductory guidance preferences. Room panels also provide named keyboard controls for interactive objects.
+Settings contains motion, graphics, and introductory guidance preferences. 
 
 ### Direct links
 
@@ -74,19 +74,11 @@ npm test
 
 With the preview server running, use [browser-qa.html](scripts/browser-qa.html) for WebGL budgets, navigation, idle rendering, resource reuse, and disposal. Use [accessibility-qa.html](scripts/accessibility-qa.html) for automated accessibility checks.
 
-Recorded results and their browser/device scope are documented in [QA.md](QA.md). Simulated phone layouts and automated accessibility checks supplement physical-device and manual accessibility testing.
-
 ## Deployment
 
 GitHub Pages serves `main` from the repository root. Deployment uses the committed static files; no build output or runtime package installation is required.
 
-Before publishing, run the checks, confirm generated files are current, and follow the release procedure in [MAINTENANCE.md](MAINTENANCE.md). Verify CI and the published site after pushing. Saved deployment reports describe their recorded commit, rather than automatically certifying the current branch.
 
-## Documentation and credits
+## Credits
 
-- [Roadmap](ROADMAP.md): completed scope, remaining verification, and optional enhancements.
-- [Maintenance guide](MAINTENANCE.md): implementation conventions and release procedures.
-- [Verification history](QA.md): dated test results and limitations.
-- [Evidence index](state/README.md): reports, screenshots, and historical checkpoints.
-- [Three.js license](assets/vendor/LICENSE): MIT license for the vendored library and controls.
-- [Music credits](assets/audio/penthouse/LICENSE.md): CC0 dedication and audio provenance.
+[Music credits](assets/audio/penthouse/LICENSE.md): CC0 dedication and audio provenance.
