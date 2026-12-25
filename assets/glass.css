@@ -1,30 +1,22 @@
-/* One glass surface per floating panel; text and nested controls stay unfiltered. */
+/* Flat, hard-edged surfaces for floating panels. */
 .spatial, dialog.floor-view, .skip-portfolio {
   --ink: #23372e;
   --muted: #2d3d35;
   --glass-rgb: 248, 252, 250;
-  --glass-top: .96;
-  --glass-bottom: .94;
-  --glass-blur: 14px;
-  --glass-edge: rgba(255, 255, 255, .65);
-  --glass-shadow: 0 8px 24px rgba(17, 36, 42, .09), inset 0 1px 0 rgba(255, 255, 255, .72);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .spatial, dialog.floor-view, .skip-portfolio { --glass-top: .72; --glass-bottom: .68; }
-  .spatial .interior-panel, dialog.floor-view { --glass-top: .84; --glass-bottom: .80; }
+  --glass-edge: #c6c8bb;
+  --glass-shadow: 0 2px 0 rgba(17, 36, 42, .12);
 }
 
 .spatial :is(.drawing-reference, .material-key, .page-identity, .drawing-edition,
     .tower-label, .structure-action, .spatial-heading, .spatial-bottom,
     .station-marker, .station-marker-label, .interior-panel),
 .spatial-tools button, .skip-portfolio, dialog.floor-view {
-  background: linear-gradient(145deg, rgba(var(--glass-rgb), var(--glass-top)), rgba(var(--glass-rgb), var(--glass-bottom)));
+  background: rgb(var(--glass-rgb));
   border: 1px solid var(--glass-edge);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .spatial .drawing-reference, .spatial .drawing-edition { padding: 5px 9px; border-radius: 8px; }
@@ -34,7 +26,7 @@
 .spatial-tools button { padding-inline: 12px; }
 .structure-action { padding-inline: 12px; }
 .spatial .tower-label { border-left: 2px solid var(--accent); padding-block: 9px; }
-.tower-label:hover, .tower-label:focus-visible { --glass-top: .86; --glass-bottom: .80; }
+.tower-label:hover, .tower-label:focus-visible { background: #f4f6f0; }
 .tower-label:hover .tower-label-name, .tower-label:focus-visible .tower-label-name { color: var(--ink); }
 .spatial .spatial-heading { border-top: 2px solid var(--accent); padding: 7px 17px 10px; }
 .spatial-bottom { padding: 3px 7px 6px; }
@@ -59,7 +51,7 @@
 .spatial .project-image-action, .floor-view .project-image-action { background: rgba(var(--glass-rgb), .90); border-radius: 7px; }
 
 /* The reading overlay shares one backdrop, avoiding a blur pass for every room. */
-dialog.floor-view { border: 0; border-radius: 0; --glass-blur: 18px; }
+dialog.floor-view { border: 0; border-radius: 0; }
 dialog.floor-view::backdrop { background: rgba(18, 32, 43, .08); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .floor-view .floor-room, .floor-view .floor-room-scroll { background: transparent; }
 .floor-view .floor-topbar { background: rgba(255, 255, 255, .18); }
@@ -91,7 +83,7 @@ dialog.floor-view::backdrop { background: rgba(18, 32, 43, .08); -webkit-backdro
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .spatial, .spatial .interior-panel, dialog.floor-view, .skip-portfolio { --glass-top: 1; --glass-bottom: 1; --glass-blur: 0px; }
+  .spatial, .spatial .interior-panel, dialog.floor-view, .skip-portfolio { --glass-shadow: none; }
 }
 @media (forced-colors: active) {
   :is(.spatial .drawing-reference, .spatial .material-key, .spatial .page-identity,

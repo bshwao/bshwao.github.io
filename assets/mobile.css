@@ -54,7 +54,7 @@
   .interior-share,#interior-navigation { font-size:12px; gap:10px; }
   .spatial[data-room-panel="scene"] .interior-panel { height:166px; }
   .spatial[data-room-panel="scene"] .interior-scroll { display:none; }
-  .spatial[data-room-panel="read"] .interior-panel { top:calc(106px + var(--safe-top)); height:auto; z-index:7; --glass-top:1; --glass-bottom:.98; }
+  .spatial[data-room-panel="read"] .interior-panel { top:calc(106px + var(--safe-top)); height:auto; z-index:7; }
   .spatial[data-room-panel="read"] .spatial-heading { opacity:0; }
   .spatial[data-mode="section"] .spatial-bottom { display:none; }
   .spatial .page-identity,.spatial .drawing-edition { display:none; }

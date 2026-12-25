@@ -27,8 +27,8 @@
 .controls-hint small { font: 9px/1.6 var(--mono); color: var(--muted); }
 .controls-hint button { flex: 0 0 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 22px; cursor: pointer; }
 html[data-motion="reduced"] :is(.spatial, .floor-view) *, html[data-motion="reduced"] :is(.spatial, .floor-view) *::before, html[data-motion="reduced"] :is(.spatial, .floor-view) *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-html[data-graphics="low"] :is(.spatial, dialog.floor-view) { --glass-top: 1; --glass-bottom: 1; --glass-blur: 0px; }
-html[data-graphics="low"] :is(.spatial, .floor-view), html[data-graphics="low"] :is(.spatial, .floor-view) * { --glass-top: 1; --glass-bottom: 1; --glass-blur: 0px; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+html[data-graphics="low"] :is(.spatial, dialog.floor-view) { box-shadow: none; }
+html[data-graphics="low"] :is(.spatial, .floor-view), html[data-graphics="low"] :is(.spatial, .floor-view) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
 html[data-graphics="low"] .view-settings-panel, html[data-graphics="low"] .controls-hint { background: var(--raised); }
 @media (max-width: 760px) {
   .spatial .drawing-reference { display: none; }

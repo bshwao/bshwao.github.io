@@ -116,12 +116,12 @@ export function applyTowerGlazing(material,sectionLow) {
       float paneY=smoothstep(.12-aa.y,.12+aa.y,f.y)*(1.0-smoothstep(.84-aa.y,.84+aa.y,f.y));
       float resolved=1.0-smoothstep(.28,.9,max(pixel.x,pixel.y));
       float pane=mix(.5472,paneX*paneY,resolved)*(1.0-step(.4,abs(n.y)));
-      float group=fract(sin(dot(floor(cell/vec2(4.0,3.0)),vec2(13.7,67.1)))*43758.5453);
-      float lit=mix(.16,step(.84,group),resolved);
+      float paneNoise=fract(sin(dot(floor(cell),vec2(13.7,67.1)))*43758.5453);
+      float lit=mix(.16,step(.72,paneNoise),resolved);
       diffuseColor.rgb*=mix(.52,1.12,pane);
       diffuseColor.rgb+=vec3(.12,.055,.012)*lit*pane;
     `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.85,.45,.13)*lit*pane*towerNight*.75;');
   };
-  material.customProgramCacheKey=()=>`tower-glazing-v4-filtered`;
+  material.customProgramCacheKey=()=>`tower-glazing-v5-pane-lit`;
   return material;
 }
