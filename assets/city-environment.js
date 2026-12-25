@@ -97,7 +97,7 @@ export function createCityEnvironment(initialTime=readCityTime()) {
 
 /** Crisp physical bays and randomized warm windows on the main elevations. */
 const towerWindowSeed=(Math.random()*100000.0).toFixed(3);
-const towerWindowDensity=Math.random()<.025?1:.10+.08*Math.random();
+const towerWindowDensity=Math.random()<.025?1:(.085+.068*Math.random());
 
 export function applyTowerGlazing(material,sectionLow) {
   material.precision='highp';
