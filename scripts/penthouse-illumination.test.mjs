@@ -21,7 +21,8 @@ test('bedside illumination changes only its own batched ranges and creates no an
   assert.equal(lamp.illumination,1);
   for(const part of lamp.parts){
     const color=part.geometry.attributes.color;
-    assert.ok(color.getX(part.start)>2,'Lamp receives a persistent warm vertex boost');
+    assert.ok(color.getX(part.start)>part.baseColors[0]*2.3,'Lamp receives a persistent warm red boost');
+    assert.ok(color.getY(part.start)>part.baseColors[1]*1.6&&color.getZ(part.start)>part.baseColors[2]*1.05,'Lamp illumination preserves the authored finish');
     assert.ok(color.getX(part.start)>color.getY(part.start)&&color.getY(part.start)>color.getZ(part.start));
   }
   assert.deepEqual(sampleColor(neighbor),before,'Other objects sharing its materials remain unchanged');
@@ -42,7 +43,7 @@ test('illumination survives highlight, click response and reset without moving t
   assert.deepEqual(samplePosition(lamp),rest);
   assert.deepEqual(interactions.update(2000),{changed:false,moving:false});
   interactions.setIllumination('Bedside lamp',false);
-  for(const part of lamp.parts)assert.equal(part.geometry.attributes.color.getX(part.start),1);
+  for(const part of lamp.parts)assert.equal(part.geometry.attributes.color.getX(part.start),part.baseColors[0]);
 });
 
 test('changing illumination preserves the exact in-progress object pose and finite settling',()=>{
@@ -63,7 +64,7 @@ test('reduced-motion illumination retains color while keeping resting geometry',
   interactions.setReducedMotion(true);interactions.setIllumination('Bedside lamp',true);
   interactions.hover(lamp);interactions.activate(lamp,0);interactions.update(300);
   assert.deepEqual(samplePosition(lamp),rest);
-  assert.ok(lamp.parts[0].geometry.attributes.color.getX(lamp.parts[0].start)>1);
+  assert.ok(lamp.parts[0].geometry.attributes.color.getX(lamp.parts[0].start)>lamp.parts[0].baseColors[0]*2.3);
   interactions.reset();
   assert.deepEqual(interactions.update(1000),{changed:false,moving:false});
 });

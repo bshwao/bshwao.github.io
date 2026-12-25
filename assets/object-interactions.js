@@ -18,6 +18,7 @@ export function createObjectInteractions(objects) {
       const positions = part.geometry.attributes.position;
       part.rest = positions.array.slice(part.start * 3, (part.start + part.count) * 3);
       part.normals = part.geometry.attributes.normal?.array.slice(part.start * 3, (part.start + part.count) * 3);
+      part.baseColors = part.geometry.attributes.color.array.slice(part.start * 3, (part.start + part.count) * 3);
       for (let i = 0; i < part.rest.length; i += 3) object.bounds.expandByPoint(point.fromArray(part.rest, i));
     }
     object.pivot = object.bounds.getCenter(new T.Vector3());
@@ -56,12 +57,11 @@ export function createObjectInteractions(objects) {
         point.fromArray(part.rest, offset).applyMatrix4(matrix); point.y -= keyDip;
         position.setXYZ(vertex, point.x, point.y, point.z);
         if (normals) { normal.fromArray(part.normals, offset).applyNormalMatrix(normalMatrix); normals.setXYZ(vertex, normal.x, normal.y, normal.z); }
-        // Persistent warm lamp color composes with the temporary highlight.
-        // It is vertex data in the existing batches, not a light or render loop.
+        // Preserve each object's authored finish under the temporary highlight.
         color.setXYZ(vertex,
-          (1 + (highlight.r - 1) * strength) * (1 + object.illumination * 1.4),
-          (1 + (highlight.g - 1) * strength) * (1 + object.illumination * .7),
-          (1 + (highlight.b - 1) * strength) * (1 + object.illumination * .08));
+          part.baseColors[offset] * (1 + (highlight.r - 1) * strength) * (1 + object.illumination * 1.4),
+          part.baseColors[offset + 1] * (1 + (highlight.g - 1) * strength) * (1 + object.illumination * .7),
+          part.baseColors[offset + 2] * (1 + (highlight.b - 1) * strength) * (1 + object.illumination * .08));
       }
       for (const attribute of [position, normals, color]) if (attribute) {
         attribute.addUpdateRange(part.start * 3, part.count * 3); attribute.needsUpdate = true;

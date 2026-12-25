@@ -57,7 +57,7 @@ test('every room retains independently animated objects and exact batched pickin
         for (const range of target.parts) {
           const position = range.geometry.attributes.position;
           for (let i = 0; i < range.count * 3; i++) assert.ok(Math.abs(position.array[range.start * 3 + i] - range.rest[i]) < tolerance, 'The resting shape is restored without drift');
-          assert.equal(range.geometry.attributes.color.getZ(range.start), 1);
+          assert.equal(range.geometry.attributes.color.getZ(range.start), range.baseColors[2]);
         }
       }
     }
@@ -73,7 +73,7 @@ test('object responses stay isolated, retrigger safely, and remove spatial motio
   const parts = [plant, piano].flatMap(object => object.parts);
   controls.hover(plant); controls.activate(plant, 0); controls.update(240);
   assert.ok(plant.parts.some(part => part.rest.some((value, i) => Math.abs(value - part.geometry.attributes.position.array[part.start * 3 + i]) > .001)), 'The plant sways');
-  assert.ok(piano.parts.every(part => part.geometry.attributes.color.getZ(part.start) === 1), 'A neighboring object stays unchanged');
+  assert.ok(piano.parts.every(part => part.geometry.attributes.color.getZ(part.start) === part.baseColors[2]), 'A neighboring object stays unchanged');
   controls.activate(piano, 240); controls.update(550);
   assert.ok(piano.parts.filter(part => part.key !== undefined).some(part => part.geometry.attributes.position.getY(part.start) < part.rest[1] - .01), 'The piano presses its actual separate keys');
   controls.activate(plant, 550); controls.update(650);
@@ -84,7 +84,7 @@ test('object responses stay isolated, retrigger safely, and remove spatial motio
   assert.ok(plant.parts[0].geometry.attributes.color.getZ(plant.parts[0].start) < 1, 'Reduced motion keeps visible interaction feedback');
   controls.reset();
   assert.equal(controls.update(720).changed, false, 'Leaving a floor cancels all pending object animation');
-  assert.ok(parts.every(part => part.geometry.attributes.color.getZ(part.start) === 1));
+  assert.ok(parts.every(part => part.geometry.attributes.color.getZ(part.start) === part.baseColors[2]));
 });
 
 test('penthouse bedding and toys provide visible finite movement with a reduced-motion alternative',()=>{

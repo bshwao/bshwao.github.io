@@ -16,14 +16,34 @@ const objectBounds=object=>{
 test('all 23 rendered rooms retain independent palettes through focus and hover transitions',()=>{
   const palettes=new Set();
   for(const [id,interior]of interiors)for(const [index,room]of interior.rooms.entries()){
-    const expected=new Set(Object.values(interiorRoomDesign(id,index).colors).map(hex=>hex.slice(1)));
-    const actual=()=>new Set(room.surfaces.map(surface=>surface.material.color.getHexString()));
-    assert.deepEqual(actual(),expected,`${id}/${index}: actual furniture materials use the room palette`);
+    const actual=()=>new Set(room.group.children.flatMap(mesh=>{
+      const colors=mesh.geometry.attributes.color;
+      return Array.from({length:colors.count},(_,vertex)=>new T.Color().fromBufferAttribute(colors,vertex).getHexString());
+    }));
+    assert.ok(actual().size>4,`${id}/${index}: furniture carries object-specific vertex colors`);
     palettes.add([...actual()].sort().join('/'));
-    interior.setFocus(index,1);interior.setHoveredRoom(index);assert.deepEqual(actual(),expected,'Focused room keeps its full material colors');
-    interior.setHoveredRoom(null);interior.setFocus(null,0);assert.deepEqual(actual(),expected,'Returning to overview restores authored colors');
+    const colors=actual();
+    interior.setFocus(index,1);interior.setHoveredRoom(index);assert.deepEqual(actual(),colors,'Focus and hover preserve authored material colors');
+    interior.setHoveredRoom(null);interior.setFocus(null,0);assert.deepEqual(actual(),colors,'Returning to overview restores authored colors');
+    const objects=interior.interactions.objects.filter(object=>object.roomIndex===index);
+    const signatures=objects.map(object=>[...new Set(object.parts.flatMap(part=>Array.from({length:part.baseColors.length/3},(_,vertex)=>new T.Color().fromArray(part.baseColors,vertex*3).getHexString())))].sort().join('/'));
+    assert.equal(new Set(signatures).size,signatures.length,`${id}/${index}: each selectable object has a distinct finish signature`);
   }
   assert.equal(palettes.size,23,'No room repeats the old four-color cycle');
+});
+
+test('potted plants use green foliage, a colored pot and dark soil',()=>{
+  const plants=[...interiors.values()].flatMap(interior=>interior.interactions.objects.filter(object=>object.kind==='plant'));
+  assert.ok(plants.length>0,'Plant objects are present across the rooms');
+  for(const plant of plants){
+    const colorsFor=surface=>plant.parts.filter(part=>part.surface===surface).flatMap(part=>Array.from({length:part.baseColors.length/3},(_,vertex)=>part.baseColors.slice(vertex*3,vertex*3+3)));
+    const leaves=colorsFor('glass'),pots=colorsFor('equipment'),soil=colorsFor('ink');
+    assert.ok(leaves.length&&pots.length&&soil.length,`${plant.name}: leaves, pot and soil have separate finishes`);
+    const green=leaves.reduce((mean,color)=>mean.map((value,i)=>value+color[i]/leaves.length),[0,0,0]);
+    assert.ok(green[1]>green[0]*1.4&&green[1]>green[2]*1.15,`${plant.name}: foliage reads as green`);
+    assert.ok(pots.some(color=>Math.max(...color)-Math.min(...color)>.12),`${plant.name}: pot has a chromatic finish`);
+    assert.ok(soil.every(color=>Math.max(...color)<.08),`${plant.name}: soil is near-black`);
+  }
 });
 
 test('every physical room floor carries its own finish in the rendered vertex buffer',()=>{
@@ -48,10 +68,10 @@ test('every physical room floor carries its own finish in the rendered vertex bu
 
 test('the penthouse has warm physical materials and rounded upholstery while the workshop uses low utility stools',()=>{
   const penthouse=interiors.get('penthouse');
-  for(const room of penthouse.rooms)for(const surface of room.surfaces.filter(surface=>surface.material.color.getHexString()!==room.design.colors.ink.slice(1))){
-    const c=surface.material.color;assert.ok(c.r>c.b,'Penthouse furniture retains a warm red-to-blue balance');
-  }
   const bedding=penthouse.interactions.objects.find(object=>object.name==='Pillows and duvet');
+  const beddingColors=bedding.parts.filter(part=>part.surface==='glass').flatMap(part=>Array.from({length:part.baseColors.length/3},(_,vertex)=>part.baseColors.slice(vertex*3,vertex*3+3)));
+  const beddingMean=beddingColors.reduce((mean,color)=>mean.map((value,i)=>value+color[i]/beddingColors.length),[0,0,0]);
+  assert.ok(beddingMean[0]>beddingMean[2],'Penthouse bedding retains its warm authored color');
   const curved=bedding.parts.filter(part=>part.normals).some(part=>{
     for(let i=0;i<part.normals.length;i+=3)if([0,1,2].filter(axis=>Math.abs(part.normals[i+axis])>.1).length>1)return true;
     return false;

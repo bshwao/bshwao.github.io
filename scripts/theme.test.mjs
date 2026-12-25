@@ -54,8 +54,11 @@ test('facade and cut-plan colors survive compact detail without extra geometry o
     const furniture = module.capPlans.group.children[1].geometry.attributes.color;
     assert.ok(furniture.count > 0);
     assert.ok(module.interior.rooms.every(room => room.surfaces.length <= 4), 'Rooms retain four batched surface draws');
-    const roomColors = new Set(module.interior.rooms.flatMap(room => room.surfaces.map(surface => surface.color.getHexString())));
-    for(const room of interiorDesigns[module.id].rooms)for(const color of Object.values(room.colors))assert.ok(roomColors.has(color.slice(1)),'Every room uses its own authored material palette');
+    for (const [index, room] of module.interior.rooms.entries()) {
+      const colorAttributes = room.group.children.map(mesh => mesh.geometry.attributes.color);
+      assert.ok(colorAttributes.every(colors => colors?.count > 0), `${module.id}/${index}: room finishes are baked into geometry`);
+      assert.ok(room.design === interiorDesigns[module.id].rooms[index], `${module.id}/${index}: room retains its authored finish plan`);
+    }
   }
 });
 

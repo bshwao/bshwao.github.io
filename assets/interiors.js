@@ -35,6 +35,43 @@ export function createInterior(section, content) {
   const pickables = [], anchors = [], roomModels = [], objects = [];
   let activeRoom = 0, hoveredRoom = null, focusedRoom = null, focusAmount = 0;
   let roomFocusFades = null;
+  let roomIndex = 0, activeObjectName = 'Room detail', activeObjectSeed = 0, nextObjectSeed = 0;
+  const sectionIndex = ['penthouse','about','projects','experience','resume','contact'].indexOf(section.id);
+  function objectTint(name, surface, x, y, z) {
+    const roomId = sectionIndex * 4 + roomIndex;
+    const roomShift = (roomId / 23 - .5) * .075;
+    const seed = (sectionIndex + 1) * 1009 + (roomIndex + 1) * 137 + (activeObjectSeed + 1) * 31
+      + Math.round(x * 13) * 7 + Math.round(y * 17) * 11 + Math.round(z * 19) * 13 + surface.charCodeAt(0) * 3;
+    const sample = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    const variation = sample - Math.floor(sample);
+    const equipment = new T.Color(roomDesign.colors.equipment), roomHsl = {};
+    equipment.getHSL(roomHsl);
+    const label = name.toLowerCase();
+    const plant = /plant|planter/.test(label);
+    const seating = /sofa|seat|chair|bed|duvet|pillow|ottoman|cushion|visitor/.test(label);
+    const electronics = /monitor|terminal|server|rack|computer|device|pcb|oscilloscope|network|patch|scanner|printer|charging|electronics|diagnostic|simulator|telemetry/.test(label);
+    const books = /book|library|shelf|archive|catalogue/.test(label);
+    const lamp = /lamp|light/.test(label);
+    let hue = roomHsl.h + roomShift + (variation - .5) * .035, saturation = .58 + variation * .12, lightness = .42 + variation * .15;
+
+    if (plant && surface === 'glass') { hue = .315 + roomShift + (variation - .5) * .035; saturation = .62 + variation * .12; lightness = .29 + variation * .13; }
+    else if (plant && surface === 'ink') { hue = .09 + roomShift * .25; saturation = .25; lightness = .008 + variation * .008; }
+    else if (plant) { hue = roomHsl.h + roomShift; saturation = .68; lightness = .36 + variation * .12; }
+    else if (surface === 'ink') { hue = .08 + roomShift * .35; saturation = .16 + variation * .08; lightness = .012 + variation * .012; }
+    else if (books && surface !== 'glass') { hue = variation + roomShift; saturation = .56 + variation * .2; lightness = .28 + variation * .28; }
+    else if (electronics && surface === 'glass') { hue = .55 + roomShift * .35; saturation = .7; lightness = .47 + variation * .18; }
+    else if (electronics && surface === 'structure') { hue = .57 + roomShift * .3; saturation = .16; lightness = .49 + variation * .17; }
+    else if (electronics) { hue = roomHsl.h + roomShift; saturation = .42 + variation * .2; lightness = .22 + variation * .18; }
+    else if (seating && surface === 'glass') { hue = roomHsl.h + roomShift; saturation = .48 + variation * .16; lightness = .6 + variation * .13; }
+    else if (seating && surface === 'equipment') { hue = roomHsl.h + roomShift; saturation = .58 + variation * .14; lightness = .32 + variation * .17; }
+    else if (seating) { hue = .075 + roomShift * .3; saturation = .38 + variation * .13; lightness = .23 + variation * .13; }
+    else if (lamp && surface === 'glass') { hue = .12 + roomShift * .25; saturation = .34; lightness = .76 + variation * .1; }
+    else if (lamp) { hue = .11 + roomShift * .35; saturation = .48 + variation * .15; lightness = .38 + variation * .2; }
+    else if (surface === 'structure') { hue = .075 + roomShift * .35; saturation = .42 + variation * .14; lightness = .34 + variation * .2; }
+    else if (surface === 'glass') { hue = .52 + roomShift * .35; saturation = .5 + variation * .2; lightness = .53 + variation * .2; }
+
+    return `#${new T.Color().setHSL((hue + 1) % 1, saturation, lightness).getHexString()}`;
+  }
   const unitBox = new T.BoxGeometry(1, 1, 1), unitCylinder = new T.CylinderGeometry(1, 1, 1, 20);
   const unitRing=new T.TorusGeometry(1,.09,5,16),unitSphere=new T.SphereGeometry(1,8,6),unitLeaf=new T.SphereGeometry(.42,6,5);
   const shared = new Set([unitBox, unitCylinder,unitRing,unitSphere,unitLeaf]), edgeSources = new Map();
@@ -48,6 +85,7 @@ export function createInterior(section, content) {
     const mesh = new T.Mesh(geometry, materials[material]);
     mesh.position.set(x, y, z); mesh.rotation.y = turn;
     mesh.userData.surface = material;
+    mesh.userData.tint = objectTint(activeObjectName, material, x, y, z);
     parent.add(mesh);
     return mesh;
   }
@@ -62,8 +100,9 @@ export function createInterior(section, content) {
   const sphere=(p,x,y,z,r,mat='glass')=>{const mesh=object(p,unitSphere,x,y,z,mat);mesh.scale.setScalar(r);return mesh;};
   function interact(p, name, kind, build) {
     const first = p.children.length;
-    const previousKind=furnishingKind;furnishingKind=kind;
-    try{build();}finally{furnishingKind=previousKind;}
+    const previousKind=furnishingKind, previousName=activeObjectName, previousSeed=activeObjectSeed;
+    furnishingKind=kind;activeObjectName=name;activeObjectSeed=nextObjectSeed++;
+    try{build();}finally{furnishingKind=previousKind;activeObjectName=previousName;activeObjectSeed=previousSeed;}
     const meshes = [];
     for (const child of p.children.slice(first)) child.traverse(node => {
       if (node.isMesh && !node.userData.interaction) meshes.push(node);
@@ -157,8 +196,10 @@ export function createInterior(section, content) {
           // A book owns one shelf cell; narrow cases keep gaps between spines.
           const bx = x + (i-3.5)*bookSpacing;
           const h = .7 + i % 2 * .14;
+          const previousName=activeObjectName;activeObjectName='Book collection';
           box(p, bx, y + .12 + h / 2, z, (.16 + i % 3 * .06)*bookScale, h, .48, i % 3 ? 'structure' : 'equipment');
           box(p, bx, y + .22 + h / 2, z + .245, .09*bookScale, .035, .01, 'ink');
+          activeObjectName=previousName;
         }
       }
       if(section.id==='resume'&&!low)wire(p,[[x-width*.38,2.98,z+.39],[x,3.44,z+.39],[x+width*.38,2.98,z+.39]],'equipment',.045);
@@ -167,6 +208,7 @@ export function createInterior(section, content) {
   function plant(p, x, z) {
     interact(p, 'Potted plant', 'plant', () => {
       cylinder(p, x, .45, z, .48, .8, 'equipment');
+      cylinder(p, x, .86, z, .42, .025, 'ink');
       for (let i = 0; i < 5; i++) {
         const leaf = object(p, unitLeaf, x + Math.sin(i * 2.4) * .35, 1.1 + i * .14, z + Math.cos(i * 2.4) * .25, 'glass');
         leaf.scale.set(.55, 1.35, .65); leaf.rotation.z = Math.sin(i * 2.4) * .6;
@@ -363,15 +405,21 @@ export function createInterior(section, content) {
       if (!boxGroups.has(target)) boxGroups.set(target, new Map());
       const keys = boxGroups.get(target);
       if (!keys.has(key)) keys.set(key, []);
-      keys.get(key).push({ matrix: inverse.clone().multiply(mesh.matrixWorld), surface: mesh.userData.surface, outline: mesh.userData.outline });
+      keys.get(key).push({ matrix: inverse.clone().multiply(mesh.matrixWorld), surface: `${mesh.userData.surface}|${mesh.userData.tint}`, outline: mesh.userData.outline });
     }
     const buckets = new Map(), edgeParts = [], edgeRanges = [];
     let edgeOffset = 0;
     function appendSurface(surface, geometry, target, key) {
       if (!buckets.has(surface)) buckets.set(surface, { geometries: [], ranges: [], offset: 0 });
       const bucket = buckets.get(surface), count = geometry.attributes.position.count;
-      if (target && count) bucket.ranges.push({ target, start: bucket.offset, count, key });
+      if (target && count) bucket.ranges.push({ target, start: bucket.offset, count, key, surface });
       bucket.geometries.push(geometry); bucket.offset += count;
+    }
+    function tintGeometry(geometry, tint) {
+      const color = new T.Color(tint), values = new Float32Array(geometry.attributes.position.count * 3);
+      for (let i = 0; i < values.length; i += 3) { values[i] = color.r; values[i + 1] = color.g; values[i + 2] = color.b; }
+      geometry.setAttribute('color', new T.BufferAttribute(values, 3));
+      return geometry;
     }
     function appendOutline(geometry, target, key) {
       const count = geometry.attributes.position.count;
@@ -380,7 +428,10 @@ export function createInterior(section, content) {
     }
     for (const [target, keys] of boxGroups) for (const [key, boxes] of keys) {
       const skin = buildBoxSurfaces(boxes);
-      for (const [surface, geometry] of skin.surfaces) appendSurface(surface, geometry, target, key);
+      for (const [finish, geometry] of skin.surfaces) {
+        const [surface, tint] = finish.split('|');
+        appendSurface(surface, tintGeometry(geometry, tint), target, key);
+      }
       appendOutline(skin.outline, target, key);
     }
     for (const mesh of sources) {
@@ -388,7 +439,7 @@ export function createInterior(section, content) {
       const transform = inverse.clone().multiply(mesh.matrixWorld);
       const geometry = (mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()).applyMatrix4(transform);
       const target = mesh.userData.interaction, key = mesh.userData.pianoKey;
-      appendSurface(mesh.userData.surface, geometry, target, key);
+      appendSurface(mesh.userData.surface, tintGeometry(geometry, mesh.userData.tint), target, key);
       if(mesh.userData.outline!==false){
         if (!edgeSources.has(mesh.geometry)) edgeSources.set(mesh.geometry, new T.EdgesGeometry(mesh.geometry, 25));
         const edges = edgeSources.get(mesh.geometry).clone().applyMatrix4(transform);
@@ -399,24 +450,32 @@ export function createInterior(section, content) {
     zone.clear();
     const surfaces = [];
     function attachRanges(geometry, ranges) {
-      const color = new Float32Array(geometry.attributes.position.count * 3).fill(1);
-      geometry.setAttribute('color', new T.BufferAttribute(color, 3));
+      if (!geometry.attributes.color) {
+        const color = new Float32Array(geometry.attributes.position.count * 3).fill(1);
+        geometry.setAttribute('color', new T.BufferAttribute(color, 3));
+      }
       for (const attribute of Object.values(geometry.attributes)) attribute.setUsage(T.DynamicDrawUsage);
       for (const range of ranges) range.target.parts.push({ ...range, geometry });
     }
     for (const [name, bucket] of buckets) {
       const material = materials[name].clone();
-      const color = interiorRoomDesign(section.id,index).colors[name];
-      material.color.set(color);
+      material.color.set('#ffffff');
       material.polygonOffset = true; material.polygonOffsetFactor = 1; material.polygonOffsetUnits = 1;
       material.vertexColors = true;
-      const geometry = combineGeometry(bucket.geometries, ['position', 'normal']);
+      const fade = { value: 0 };
+      material.onBeforeCompile = shader => {
+        shader.uniforms.interiorFade = fade;
+        shader.fragmentShader = `uniform float interiorFade;\n${shader.fragmentShader}`
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), interiorFade);');
+      };
+      material.customProgramCacheKey = () => 'interior-object-finishes-v1';
+      const geometry = combineGeometry(bucket.geometries, ['position', 'normal', 'color']);
       attachRanges(geometry, bucket.ranges);
       const mesh = new T.Mesh(geometry, material);
       mesh.userData.roomIndex = index; mesh.userData.surface = name;
       mesh.userData.objectRanges = bucket.ranges;
       zone.add(mesh); pickables.push(mesh);
-      surfaces.push({ material, color: new T.Color(color) });
+      surfaces.push({ material, fade, geometry, role: name });
     }
     const roomLine = lineMaterial.clone();
     roomLine.vertexColors = true;
@@ -428,6 +487,7 @@ export function createInterior(section, content) {
     return { group: zone, line: roomLine, surfaces, detailCount: sources.length, features: [...(zone.userData.features || [])] };
   }
   stations.forEach((position, index) => {
+    roomIndex=index;nextObjectSeed=0;
     roomDesign=interiorRoomDesign(section.id,index);
     const zone = new T.Group();
     zone.userData.roomIndex = index;
@@ -557,7 +617,7 @@ export function createInterior(section, content) {
       const opacity = index === activeRoom ? 1 : index === hoveredRoom ? .95 : .58;
       room.line.opacity = T.MathUtils.lerp(opacity, .14, fade);
       // Opaque pale surfaces retain correct depth without transparent-wall sorting.
-      for (const surface of room.surfaces) surface.material.color.copy(surface.color).lerp(white, fade * .9);
+      for (const surface of room.surfaces) surface.fade.value = fade * .9;
     });
   }
   paintRooms();

@@ -251,10 +251,13 @@ export function createInteriorStructure(section, content, layout, unit) {
   }
   function planter(x, z) {
     primitive(round, x, .3 * unit, z, .28 * unit, .55 * unit, .28 * unit, 'accent', 0, false);
+    primitive(round, x, .565 * unit, z, .235 * unit, .025 * unit, .235 * unit, 'structure', 0, false, '#171411');
+    const sectionOffset = ['penthouse','about','projects','experience','resume','contact'].indexOf(section.id) * .012;
+    const foliage = `#${new T.Color('#478a42').offsetHSL(sectionOffset, .025, sectionOffset * .3).getHexString()}`;
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * .76;
       primitive(leaf, x + Math.cos(angle) * .11 * unit, (.78 + i * .07) * unit,
-        z + Math.sin(angle) * .11 * unit, .22 * unit, .52 * unit, .22 * unit, 'glass', angle, false);
+        z + Math.sin(angle) * .11 * unit, .22 * unit, .52 * unit, .22 * unit, 'glass', angle, false, foliage);
     }
     amenities.push({ kind: 'planter', x, z, width: .65 * unit, depth: .65 * unit });
   }

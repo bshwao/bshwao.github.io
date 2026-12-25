@@ -100,16 +100,16 @@ export function createFloorPlan(sectionId) {
     partitions += `<path class="plan-door" data-plan-door="${index}" d="M${n(center - door / 2)} ${n(entryY)}v${n(door * direction)}M${n(center + door / 2)} ${n(entryY)}A${n(door)} ${n(door)} 0 0 ${entryTop ? 1 : 0} ${n(center - door / 2)} ${n(entryY + door * direction)}" stroke-width=".7"/>`;
 
     const unit = Math.min(width / 8.4, height / 7.6);
-    const localRect = (lx, ly, w, h) => rect(room.anchorX + (lx - w / 2) * unit, room.anchorY + (ly - h / 2) * unit, w * unit, h * unit, `fill="${roomStyle.colors.structure}" stroke-width=".7"`);
-    const localLine = (a, b) => line([room.anchorX + a[0] * unit, room.anchorY + a[1] * unit], [room.anchorX + b[0] * unit, room.anchorY + b[1] * unit], 'stroke-width=".55"');
-    const localCircle = (lx, ly, r) => `<circle cx="${n(room.anchorX + lx * unit)}" cy="${n(room.anchorY + ly * unit)}" r="${n(r * unit)}" fill="${palette.raised}" stroke-width=".7"/>`;
-    const table = () => localRect(0, 0, 3.8, 1.8) + localRect(0, -1.7, .85, .8) + localRect(0, 1.7, .85, .8);
-    const desk = () => localRect(0, 0, 3.8, 1.7) + localRect(0, .2, 1.3, .25) + localLine([0, .2], [0, -.15]) + localRect(0, -.5, 1.2, .3) + localRect(0, -1.7, .85, .8);
+    const localRect = (lx, ly, w, h, finish = roomStyle.colors.structure) => rect(room.anchorX + (lx - w / 2) * unit, room.anchorY + (ly - h / 2) * unit, w * unit, h * unit, `fill="${finish}" stroke-width=".7"`);
+    const localLine = (a, b, finish = roomStyle.colors.ink) => line([room.anchorX + a[0] * unit, room.anchorY + a[1] * unit], [room.anchorX + b[0] * unit, room.anchorY + b[1] * unit], `stroke="${finish}" stroke-width=".55"`);
+    const localCircle = (lx, ly, r, finish = roomStyle.colors.equipment) => `<circle cx="${n(room.anchorX + lx * unit)}" cy="${n(room.anchorY + ly * unit)}" r="${n(r * unit)}" fill="${finish}" stroke-width=".7"/>`;
+    const table = () => localRect(0, 0, 3.8, 1.8) + localRect(0, -1.7, .85, .8, roomStyle.colors.equipment) + localRect(0, 1.7, .85, .8, roomStyle.colors.equipment);
+    const desk = () => localRect(0, 0, 3.8, 1.7) + localRect(0, .2, 1.3, .25, roomStyle.colors.glass) + localLine([0, .2], [0, -.15]) + localRect(0, -.5, 1.2, .3, roomStyle.colors.equipment) + localRect(0, -1.7, .85, .8, roomStyle.colors.equipment);
     const shelves = () => {
       let result = '';
       for (const lx of [-1.65, 1.65]) {
         result += localRect(lx, 0, 1, 4.3);
-        for (let ly = -1.7; ly <= 1.7; ly += .55) result += localLine([lx - .4, ly], [lx + .4, ly]);
+        for (let ly = -1.7, row = 0; ly <= 1.7; ly += .55, row++) result += localLine([lx - .4, ly], [lx + .4, ly], row % 2 ? roomStyle.colors.equipment : roomStyle.colors.glass);
       }
       return result;
     };
