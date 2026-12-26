@@ -14,6 +14,7 @@ const list = items => `<ul>\n${items.map(item => `          <li>${escape(item)}<
 const link = (href, label) => `<a href="${escape(href)}">${escape(label)}</a>`;
 
 export function renderReadingPage() {
+  const siteTitle = `${profile.name} - Portfolio`;
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -31,9 +32,9 @@ export function renderReadingPage() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="${palette.paper}">
-  <title>${escape(profile.name)}</title>
+  <title>${escape(siteTitle)}</title>
   <meta name="description" content="${escape(`${profile.name}'s projects, engineering experience, education, skills, and contact information. Electrical engineering at ${profile.university}, ${profile.location}.`)}">
-  <meta property="og:title" content="${escape(profile.name)}">
+  <meta property="og:title" content="${escape(siteTitle)}">
   <meta property="og:description" content="Projects, experience, education, skills, and contact information in a complete, accessible portfolio.">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="${site}reading.html">
@@ -42,6 +43,7 @@ export function renderReadingPage() {
   <meta property="og:image:height" content="720">
   <meta property="og:image:alt" content="Eric Hsu — Electrical engineering at McGill, beside a dark stepped tower in a daylit city.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escape(siteTitle)}">
   <meta name="twitter:image" content="${site}assets/social-preview.png">
   <meta name="twitter:image:alt" content="Eric Hsu — Electrical engineering at McGill, beside a dark stepped tower in a daylit city.">
   <link rel="canonical" href="${site}reading.html">
