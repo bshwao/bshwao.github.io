@@ -5,7 +5,6 @@ import { interiorDesigns, interiorRoomDesign } from './interior-design.js';
 import { buildBoxSurfaces, mergeSurfaceLines } from './surface-geometry.js';
 import { texturePenthouseMaterial } from './penthouse-textures.js';
 
-/** Shared plan coordinates for the physical floor, cap drawing and reading SVG. */
 export function planInteriorStructure(layout, unit) {
   const core = layout.core, coreMin = core.x - core.width / 2, coreMax = core.x + core.width / 2;
   const wing = layout.regions.at(-1), wingMinZ = wing.z - wing.depth / 2;
@@ -41,7 +40,6 @@ export function planInteriorStructure(layout, unit) {
     points = points.filter((point, i) => !i || Math.hypot(point[0] - points[i - 1][0], point[1] - points[i - 1][1]) > .0001);
     return { roomIndex: room.index, points };
   });
-  // Keep finishes inside the chamfer as well as the nominal bounding rectangle.
   const joinZ = wingMinZ - .78, hallLeft = layout.bounds.minX + .85, hallRight = layout.bounds.maxX - .85;
   const wingLeft = wing.x - wing.width / 2 - .2, wingRight = wing.x + wing.width / 2 + .2;
   const liftRight = layout.service.elevator.x + layout.service.elevator.width / 2;
@@ -57,12 +55,6 @@ export function planInteriorStructure(layout, unit) {
   return { rooms, circulation };
 }
 
-/**
- * Floor-scale architecture, independent of the furniture's local room scale.
- * The open northern faces are a deliberate architectural cut: the door frames,
- * rear windows and stepped partitions describe rooms without hiding their use.
- * All solids share three batches; outlines and floor joints share one more.
- */
 export function createInteriorStructure(section, content, layout, unit) {
   const group = new T.Group(); group.name = 'interior-floor-architecture';
   const design=interiorDesigns[section.id];
@@ -107,7 +99,6 @@ export function createInteriorStructure(section, content, layout, unit) {
   function plankFloor(region, index) {
     const { x, z, width: w, depth: d } = region;
     box(x,(floorY+floorBase)/2,z,w,floorY-floorBase,d,'structure',0,false,roomStyle.floor);
-    // Joints belong to the full usable room, rather than to a tiny furniture mat.
     const wood = ['boards','wide-boards','parquet'].includes(roomStyle.pattern);
     const pitch = (roomStyle.pattern==='wide-boards'?1.3:wood ? .8:roomStyle.pattern==='resin'?4.5:roomStyle.pattern==='terrazzo'?3.2:roomStyle.pattern==='large-tile'?2.4:1.65)*unit;
     for (let offset = pitch; offset < w - .12; offset += pitch)
@@ -124,7 +115,6 @@ export function createInteriorStructure(section, content, layout, unit) {
       const px=x-w/2+.15+fx*(w-.3),pz=z-d/2+.15+fz*(d-.3),size=(.025+i%3*.01)*unit;
       stroke([px-size,floorY+.006,pz],[px+size,floorY+.006,pz+size]);
     }
-    // A small inset at the entrance gives every room a recognizable section finish.
     const stripeZ = z + (index === layout.regions.length - 1 ? -1 : 1) * (d / 2 - .24 * unit);
     box(x, floorY + .004, stripeZ, w - .28 * unit, .006, .065 * unit, 'accent', 0, false);
   }
@@ -140,10 +130,6 @@ export function createInteriorStructure(section, content, layout, unit) {
     const room = { ...roomPlan, name: content.rooms[index]?.title || content.rooms[index]?.name || '', walls: [] };
     plankFloor(region, index);
 
-    // Rear sill and framed, inset panes make this an inhabited tower facade.
-    // The glass is deliberately opaque pastel: no transparent sorting artefacts.
-    // The near facade of the side wing is cut below eye level as well. Its
-    // windows still describe the shell without concealing the occupied wing.
     const sill = isWing ? .26 : .82, glassBottom = isWing ? .36 : .94;
     const glassHeight = isWing ? .46 : 2.65, windowTop = isWing ? .88 : 3.65;
     wall(room, region.x, rear, region.width + .18, wallThickness, sill * unit, 'window-sill');
@@ -157,7 +143,6 @@ export function createInteriorStructure(section, content, layout, unit) {
     wall(room, region.x, rear, region.width + .18, wallThickness * 1.4, .16 * unit, 'window-header', 'accent', floorY + windowTop * unit);
     wall(room, region.x, rear, region.width + .12, wallThickness * 1.45, .09 * unit, 'window-transom', 'accent', floorY + (isWing ? .55 : 2.24) * unit);
 
-    // Side partitions step down toward the cut face so furniture remains legible.
     const rearDepth = region.depth / 2 + .16, lowDepth = rearDepth;
     for (const x of [minX - .16, maxX + .16]) {
       const tallCenter = rear + entrySide * rearDepth / 2;
@@ -184,22 +169,15 @@ export function createInteriorStructure(section, content, layout, unit) {
   roomStyle=null;
   features.push('Full-size finished rooms with framed rear windows', 'Cutaway partitions with open corridor doorways');
 
-  // A continuous finish over the actual L-shaped circulation space connects
-  // all four room entrances to the aligned elevator and stair, rather than
-  // leaving the core stranded in a featureless expanse of slab.
   for (const hall of circulation.floor) box((hall.minX + hall.maxX) / 2,(floorY+floorBase)/2,(hall.minZ + hall.maxZ) / 2,
     hall.maxX - hall.minX,floorY-floorBase,hall.maxZ - hall.minZ,'glass',0,false);
   const { paths } = circulation;
-  // Fine paired guide strips make the shared passage visible without adding
-  // obstacles, false raised tracks or a line running through the service core.
   for (const route of paths) for (let i = 1; i < route.points.length; i++) {
     const a = route.points[i - 1], b = route.points[i];
     stroke([a[0], floorY + .006, a[1]], [b[0], floorY + .006, b[1]]);
   }
   features.push('Connected circulation around the shared service core');
 
-  // Columns and spandrels follow every straight edge of the real chamfered slab.
-  // They stand in the facade strip outside the furnished room rectangles.
   const mainEdge = layout.regions[0].z + layout.regions[0].depth / 2;
   const perimeter = insetFootprint(layout.outline, .38);
   const corners = perimeter.filter((point, i, all) => {
@@ -228,8 +206,6 @@ export function createInteriorStructure(section, content, layout, unit) {
     box((a[0] + b[0]) / 2, floorY + .16 * unit, (a[1] + b[1]) / 2,
       length, .32 * unit, .12 * unit, 'structure', turn);
   }
-  // A short chamfer used to get two intersecting posts. One centered corner
-  // support joins its two rails cleanly, on every stepped floor profile.
   for (const post of proposedColumns) {
     const near = columns.find(other => Math.abs(other.x - post.x) < (other.width + post.width) / 2
       && Math.abs(other.z - post.z) < (other.width + post.width) / 2);
@@ -239,13 +215,10 @@ export function createInteriorStructure(section, content, layout, unit) {
   for (const post of columns) box(post.x, floorY + post.height / 2, post.z, post.width, post.height, post.width);
   features.push('Supported perimeter columns, low parapets and spandrels');
 
-  // Waiting benches and planting occupy end pockets of the corridor, outside
-  // both the doorway routes and the lift/stair reservation.
   const amenities = [];
   function bench(x, z, width) {
     const depth = .55 * unit;
     box(x, .5 * unit, z, width, .13 * unit, depth, 'accent');
-    // Keep the back against the rooms so the seat faces the open shared hall.
     box(x, .83 * unit, z - .25 * unit, width, .62 * unit, .10 * unit, 'structure');
     for (const dx of [-width * .38, width * .38]) box(x + dx, .23 * unit, z, .12 * unit, .46 * unit, depth * .78, 'structure');
     for (let dx = -width * .4; dx <= width * .4; dx += .26 * unit)
